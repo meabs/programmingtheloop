@@ -14,6 +14,7 @@ description: "From Programming the Loop — About the evidence."
 **Licences of my repositories** (as published in each repository's `LICENSE` file):
 
 - OKFExperiment, AgentTrialRig, AgentGraphWorkTree and AgentFrictionLoop: **MIT licence** ("Copyright (c) 2026 meabs").
+- [meabs/experiments](https://github.com/meabs/experiments) (the experiments published on this site, with their data and code): **MIT licence** ("Copyright (c) 2026 Garry Meaburn"). Third-party files vendored in some experiment folders keep their own licences.
 
 **Who ran the experiments.** The experiments, tooling and analysis in those repositories are entirely my own work. Where the repository write-ups use the editorial "we" or "the experimenters", that's just technical-report convention; there was only one person putting the kettle on.
 
