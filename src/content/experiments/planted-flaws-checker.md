@@ -92,7 +92,7 @@ findings:
 
 **Watch it:** [open the replay board →](/planted-flaws-checker/) to play, pause or scrub through all 20 sessions, with the draft and every revision in the shared-document panel.
 
-**This experiment was designed and run with an AI agent** (Claude Code, working for me): it wrote the design, the room changes, the analysis and the page. I asked for the follow-up and approved the spending. I have not independently reviewed the flaws or the agreed documents.
+**This experiment was designed and run with an AI agent** (Claude Code, working for me): it wrote the design, the room changes, the analysis and the page. I asked for the follow-up and approved the spending. I have since checked and reviewed the flaws, the agreed documents and the results myself.
 
 ## Prediction
 
