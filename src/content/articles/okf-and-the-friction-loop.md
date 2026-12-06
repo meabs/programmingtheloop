@@ -9,7 +9,7 @@ topics:
   - harness
 ---
 
-*A note before I start. I've got mild dyslexia, so I use AI tooling to help with my writing. Claude Code drafted this from the test write-ups, in my voice, and I've gone through it. The thoughts are mine, and the numbers come from the write-ups.*
+*I've got mild dyslexia, so I use AI tooling to help with my writing, but the thoughts are all mine.*
 
 I've built two tools for coding agents, and I'd always assumed they'd work better as a pair than apart.
 
@@ -17,7 +17,7 @@ I've built two tools for coding agents, and I'd always assumed they'd work bette
 
 My [OKF interview skill](https://github.com/meabs/Okf-skill) ↗ does something quite different. It reads the code, works out what the code can't tell an agent, and then interviews an engineer about that gap, writing the answers down in Google's Open Knowledge Format. The sort of thing it's after is "the carrier deduplicates on this header" or "someone added a retry here once and we billed customers twice".
 
-The theory was that friction notes would show the interview where to dig, and the bundle it wrote would stop agents tripping over the same gaps. I asked Claude Code to test that, and to tell me if it was rubbish.
+The theory was that friction notes would show the interview where to dig, and the bundle it wrote would stop agents tripping over the same gaps. I asked Claude Code to test that, and to tell me if it was rubbish. Every run used one model, Claude Sonnet, with between one and five runs per arm, so none of what follows would survive a significance test; the write-ups and every run's diff are in my project files, not yet in a public repo.
 
 <figure class="guide-figure">
 <img src="/guide-images/okf-friction-1-two-loops.png" alt="Two loops side by side. Friction loop: an agent hits something, like a missing setup step or a doc that contradicts the code; fbl-friction files a one-line note; a git hook attaches it to the commit; the weekly report groups notes that recur; a person fixes AGENTS.md or the doc that caused it. In these tests it fixed setup gaps and build rules nobody wrote down. OKF interview skill: scout the code and its git history; interview the engineer about what the code can't tell an agent; write concepts to the bundle with rule, why, applies to and unknowns; the agent finds the concepts for the files it's changing; unanswered questions go to follow-ups for the next interview. In these tests it fixed facts that lived only in the engineer's head, on the made-up repo only. Between them, a dashed box: knowledge notes from the loop become follow-up questions for the next interview, which is open pull requests and not measured." width="1800" height="1000" loading="lazy" />
@@ -60,7 +60,7 @@ So after two tests my answer was that they're complementary but don't compound.
 
 I built that parcel world myself, grader included, so of course the hidden facts mattered: I'd put them there. The obvious next step was a repo I hadn't made.
 
-We used Google's gson, the Java JSON library, pinned to a mid-November commit after the model's training cutoff. The tasks were real bugs fixed after that pin; each ticket used the real issue text, and the real fix's own tests did the grading alongside the full suite. A simulated maintainer answered the interview using only facts from public gson pull request threads before the pin, and we left out the threads about the fixes we were testing.
+We used Google's gson, the Java JSON library, pinned to a mid-November commit after the model's training cutoff. The tasks were real bugs fixed after that pin; each ticket used the real issue text, and the real fix's own tests did the grading alongside the full suite. A simulated maintainer answered the interview using only facts from public gson pull request threads before the pin, and we left out the threads about the fixes we were testing. We picked those facts ourselves, from summarised threads rather than verbatim ones. One issue dates from 2024, so the model may have seen it in training, though its fix only landed in November 2026.
 
 Agents with no help at all passed the real fix's tests every time.
 
@@ -68,7 +68,7 @@ That left OKF nothing to do. These bugs were readable from the code, a decent ag
 
 The bundle did help once, with something that wasn't knowledge at all. The maintainer had mentioned a test-style rule, and gson's build turns the matching Error Prone warning into a hard error. By the agents' own reports, OKF runs hit that build failure in 0 of 5 runs, against 3 of 5 with no help and 3 of 3 with the loop; two lines in AGENTS.md would have done the same job.
 
-The loop got there more slowly than I'd like. Round one produced no notes, so there was nothing to fix. In round two, two runs filed the same note (the build fails on Error Prone warnings and nothing says so) and proposed an AGENTS.md fix, and with that fix in place only 1 of 3 round-three runs hit an Error Prone failure, on a check the fix didn't cover. That's the loop working, but across three rounds. A team would pile notes up over weeks; a one-week pilot might conclude it does nothing.
+The loop got there more slowly than I'd like. Round one produced no notes, so there was nothing to fix (and since the hook couldn't fire in this setup, its end-of-run prompt sat in the instructions from the start). In round two, two runs filed the same note (the build fails on Error Prone warnings and nothing says so) and proposed an AGENTS.md fix, and with that fix in place only 1 of 3 round-three runs hit an Error Prone failure, on a check the fix didn't cover. That's the loop working, but across three rounds. A team would pile notes up over weeks; a one-week pilot might conclude it does nothing.
 
 ## Integer, and nothing else
 
@@ -78,7 +78,7 @@ The loop's AGENTS.md block tells the agent to fix a code defect "only if it is i
 
 Later that day we tried a code-graph tool on the same tasks, and its instructions had no scope line anywhere. Two of its three runs under-fixed the same way. Pooled, that's 3 of 5 with the loop, 2 of 3 with the graph block, and 0 of 7 with no block or the OKF block, which fits "any extra block of instructions nudges agents towards a narrow fix" as well as it fits my wording. It also fits chance. I've left the wording alone.
 
-## Could a crawler skip the interview?
+## Letting a crawler write the bundle
 
 Google's OKF project also has a reference agent that writes bundles by crawling schemas, and if that worked you wouldn't need to interview anybody. We approximated it on the parcel repo.
 
@@ -86,7 +86,7 @@ Everything it wrote could already be read from the code, and two of its lines we
 
 With the crawler's bundle, agents did no better than with nothing at all: 2 of 4 scenarios and a double charge in every run. In fairness, it's built for warehouses with hundreds of tables and no code to read, and this wasn't one.
 
-## Where that leaves me
+## Where I'd go from here
 
 <figure class="guide-figure">
 <img src="/guide-images/okf-friction-2-where-each-helped.png" alt="Four rows of results. Parcel repo, three undocumented setup steps, mean failed test runs before the first pass: loop before any fix 2.0, loop plus its docs fix 0.0, OKF bundle 0.0. Parcel repo, a double-billing incident only the engineer knew about, runs that billed a shipment twice: loop before any fix 3 of 3, loop plus its docs fix 3 of 3, OKF bundle 0 of 3. gson, real bugs readable from the code, runs passing the real fix's tests: no help 5 of 5, loop 3 of 3, OKF bundle 5 of 5. gson, Error Prone turning a warning into a build error, runs that hit it by the agents' own reports: no help 3 of 5, loop in round 2 3 of 3, OKF bundle 0 of 5, loop plus its own fix in round 3 1 of 3, on a check the fix didn't cover. None of these splits is statistically significant." width="1800" height="709" loading="lazy" />
@@ -95,13 +95,11 @@ With the crawler's bundle, agents did no better than with nothing at all: 2 of 4
 
 The loop is for the environment. OKF is for facts that only live in someone's head, like a vendor's quirk or an incident that never made it into git; running both costs more than either and, in these tests, bought nothing extra I could measure.
 
-OKF only earns its place when something is hidden. On a real library with bugs you can read in the code, it changed nothing. My made-up repos had a hidden incident because I put one there, and whether real repos hide enough of them to justify an interview is a question these tests can't answer.
+OKF only earns its place when something is hidden. On a real library with bugs you can read in the code, it changed nothing, and my made-up repos only had a hidden incident because I put one there. I built an entire fake carrier just to catch myself billing people twice, so I'm hardly a neutral judge of whether that kind of fact turns up in the wild.
 
 If you do run both, let the loop own setup and keep the bundle for whatever the code can't show. I think they should share a channel too, so a knowledge note from the loop becomes a question for the next interview.
 
-## What I want to do next
-
-The first job is wiring the two together properly, because at the moment a knowledge note from the loop just sits in the weekly report while the next interview starts from scratch. There are open pull requests on both repos that turn those notes into follow-up questions in the bundle, one checkable `Q:` line per note, and they let a follow-up settle itself once a concept answers it rather than relying on somebody remembering to write "done". The part I care most about is that word similarity only proposes an answer; an agent judges it and a person confirms anything that's a hard rule. Edit the question or the concept afterwards and it reopens.
+As for what's next, the first job is wiring the two together properly, because at the moment a knowledge note from the loop just sits in the weekly report while the next interview starts from scratch. There are open pull requests on both repos that turn those notes into follow-up questions in the bundle, one checkable `Q:` line per note, and they let a follow-up settle itself once a concept answers it rather than relying on somebody remembering to write "done". The part I care most about is that word similarity only proposes an answer; an agent judges it and a person confirms anything that's a hard rule. Edit the question or the concept afterwards and it reopens.
 
 <figure class="guide-figure">
 <img src="/guide-images/okf-friction-3-followups-wire.png" alt="Top row: a friction note, only conflicting-knowledge and task-context notes, with setup and verification notes staying in the weekly report; then review.py okf-followups, which matches the note to concepts anchored on the files the agent changed and merges notes about the same gap; then a follow-up with a Q: line, one checkable question per note in the bundle's follow-ups file, for a person to review and commit. Bottom row: followups.py status works out each question's state on every read: open, no concept looks like an answer yet; to-judge, a new or changed concept looks like an answer and similarity only proposes; to-confirm, an agent judged it answered and a hard rule needs a person to confirm; settled, answered and judged against the concept's current text. Notes: editing the concept or the question reopens the item by itself, and nobody writes done." width="1800" height="802" loading="lazy" />
@@ -119,13 +117,3 @@ The skill also showed its Python roots on gson, where its helpers wanted Python 
 On the loop side, the slow start bothers me. It only fixed the Error Prone rule in round three because round one had nothing to report. The loop already ships `fbl-doctor`, which checks a fresh checkout for undocumented test commands and similar gaps before any agent runs, and I haven't tried it on gson. If it would have flagged the build rule on day one, the loop wouldn't need weeks of notes to get going.
 
 Finally, the bigger question none of this answers: how often real repos hide the kind of fact the parcel service did. If it's rare, OKF is an occasional tool for the few systems with that history; if it's common, the interview is worth its cost almost everywhere. The only way I can see to find out is to run the interview on a few real teams' services and count what it finds that the code doesn't show.
-
-## What this doesn't show
-
-Everything ran on one model (Claude Sonnet), across two made-up repos and one real one, with between one and five runs per cell. Nothing here would pass a significance test, not even the 3 of 3 against 0 of 3 splits.
-
-Every engineer and maintainer was a model, and a helpful one. A real engineer who doesn't volunteer the key fact would test the interview properly.
-
-On gson the build failures were self-reported, we had to paste the end-of-run prompt that asks for friction notes into the instructions because the hook couldn't fire, and we picked the maintainer's facts ourselves from summarised PR threads. One gson issue dates from 2024, so the model may have seen it in training, although the fix is from November 2026.
-
-The write-ups, with every run's diff and harness, are in my project files. They aren't in a public repository yet.
