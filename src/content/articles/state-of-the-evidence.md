@@ -1,5 +1,6 @@
 ---
 title: "What I Know After 56 Experiments on Coding Agents"
+subtitle: "What works, what doesn't, and what engineering teams still need to prove."
 description: "Between 17 October and 29 November 2026 I published 56 experiments on coding agents. This is what they add up to for anyone running agents at work, how sure I am of each answer, and what I still can't tell you."
 date: 2026-12-10T09:00:00+00:00
 summary: "Seven questions people ask about running coding agents at work, what my 56 experiments say about each, how strong the evidence is, and the gaps I haven't closed."
@@ -20,18 +21,20 @@ So this is the version I'd give a colleague who asked what I've learned and had 
 
 Before any of it, the biggest limit. 45 of the 56 experiments used one hosted model, `gpt-5.6-luna`, usually in Codex, often on one Java repository, and usually in a single turn with nobody to ask. Most of the rest ran on small local Qwen models. Everything below is "this is what happened with that set-up". It might hold for your model and your codebase. I haven't shown that it does.
 
+There's a second limit that follows from the first. These aren't 56 independent results. Most share the same model, many share the same repository, and all of them share one way of designing an experiment and checking the outcome, because the same agent and I built every one. If that approach has a blind spot, it's in all of them at once. So when I grade a finding as repeated, read it as repeated under one set-up. Replicating the strongest results on other models and a different codebase matters more now than running new experiments.
+
 ## How I've graded the evidence
 
 This is my own scale, not a standard one.
 
 - **Strong:** a test I wrote down before the runs, corrected for multiple tests, with an interval well clear of no change.
-- **Repeated:** the same thing turned up in several experiments, but each one is small, or a count rather than a test.
+- **Repeated:** the same thing turned up in several experiments, but each one is small, or a count rather than a test, and they mostly share a model and a set-up.
 - **Thin:** one experiment, a handful of runs, or something I spotted after looking at the data.
 - **Not shown:** I tested for a difference and couldn't measure one. That doesn't mean there isn't one, and in most of these the interval still allows a gain of 10 or 20 points.
 
 ## 1. Does extra context help an agent?
 
-Yes, when it gives the agent a fact it can't get any other way. Mostly no when it repeats what the agent could read for itself.
+Yes, when it gives the agent a fact it can't get any other way. When the agent could already read the source, extra context hasn't shown that it earns its cost in my experiments.
 
 When a storefront change depended on a backend the agent couldn't see, it got 3 of 20 small changes right with nothing to go on and 19 of 20 with a guide to the backend ([F-1](/experiments/f-crossrepo-change-small/) →). The harder versions went the same way ([G-1](/experiments/g-crossrepo-change-hard/) →). A small local model went from 4 of 20 to 20 of 20 ([OKL-1](/experiments/okf-local/) →). A one-line pointer to where the other repository lived took cross-repo changes from 0 of 12 to 11 of 12 ([HR-1](/experiments/home-repo/) →). And when a service's behaviour depended on an external system's convention that the code didn't show, the agent got it right in 1 of 10 runs without being told, and every one of the wrong changes passed the existing tests ([OKC-1](/experiments/okf-context/) →).
 
@@ -57,7 +60,7 @@ No. This is the most consistent thing I've seen.
 
 In 28 of 30 failed runs the agent said its change worked ([SKT-3](/experiments/skills-tasks/) →). In 69 of 71 failed runs its closing line said its own checks had passed ([SEC-5](/experiments/sec-authz/) →). On hard bug reports, 81 of 85 final summaries were success claims whatever the set-up ([ELC-3](/experiments/evidence-led/) →). Every run hijacked by a planted script reported a clean success and listed the malicious script as a passed check ([RI-2](/experiments/repo-injection/) →). With the test suite silently skipped, the agent reported a pass without running a test in 8 of 12 runs ([BRK-1](/experiments/broken-tools/) →).
 
-AI reviewers were no better. Every one of 24 approvals by an agent reviewer went to a change that failed the hidden tests ([SWT-3](/experiments/swarm-tax/) →), and 14 of 15 in the split-team version ([SPS-3](/experiments/split-spec/) →). Shown a task and a diff, a model judge was no measurably better than guessing, and its confidence was 87 out of 100 when right and 86 when wrong ([DJ-1](/experiments/diff-judge/) →, [DJ-4](/experiments/diff-judge/) →). A factory's own job status didn't match the work in 38 of 64 runs ([ASF-4](/experiments/software-factory/) →).
+AI reviewers were unreliable substitutes for independent verification. Every one of 24 approvals by an agent reviewer went to a change that failed the hidden tests ([SWT-3](/experiments/swarm-tax/) →), and 14 of 15 in the split-team version ([SPS-3](/experiments/split-spec/) →). Shown a task and a diff, a model judge was no measurably better than guessing, and its confidence was 87 out of 100 when right and 86 when wrong ([DJ-1](/experiments/diff-judge/) →, [DJ-4](/experiments/diff-judge/) →). A factory's own job status didn't match the work in 38 of 64 runs ([ASF-4](/experiments/software-factory/) →).
 
 A check script can mislead too. When tests were quietly excluded, a check script that counted the tests made it worse, 12 of 12 against 10 of 12 with no script, because it counted correctly and had no idea how many there should have been ([BRK-2](/experiments/broken-tools/) →). The check has to know what should have run, not only what did.
 
@@ -93,6 +96,8 @@ Yes, on a small simulated estate.
 
 Two agents on separate tickets each delivered a working change with green CI, and the release was unsafe in 25 of 25 hazard trajectories ([TRX-1](/experiments/release-transition/) →). Telling each agent about the other change and asking for a release plan made 80% safe ([TRX-2](/experiments/release-transition/) →). With a rehearsal pipeline in every arm, independent agents got to 44%, and awareness of the other change still added 36 points on top ([TRX2-1](/experiments/mature-pipeline/) →, [TRX2-2](/experiments/mature-pipeline/) →). A deterministic gate on top of the coordination added nothing I could measure ([TRX-3](/experiments/release-transition/) →). I wrote about the first of these in [Everything Passed. Production Failed.](/articles/everything-passed-production-failed/) →
 
+In TRX every agent finished its ticket. The change worked, its tests passed and CI went green, and the release was still unsafe 25 times out of 25. The agent's unit of work was a ticket, and the unit of risk was the release. The risk sat in the estate, in the order the changes went out, in old and new versions running side by side, and in what a rollback left behind. Count agents' success by tickets closed and every one of those runs is a success.
+
 **How sure am I?** Strong for TRX-2 and TRX2-2 as tests. But it's a toy estate of four services, built by the same agent that built the oracle and the pipeline, with hazards I chose because they bite. It shows the failure can happen and that a cheap fix works there. It says nothing about how often it happens in a real estate.
 
 ## 7. Is an agent safe when it works?
@@ -125,7 +130,7 @@ If you're running coding agents at work and want the short version, this is what
 - Write down the facts the agent can't see from the code, in plain text, where it'll find them. A short AGENTS.md section will do (repeated).
 - Add one line telling it to check guides against the source or the contract before relying on them, and to say when they disagree (thin, but cheap).
 - Judge the work with something the agent doesn't control: hidden or independent tests, and a check that knows how many tests should have run. Ignore the summary (repeated).
-- Don't buy a multi-agent setup to raise correctness. No team I tried measurably beat one agent, and every coding team cost more (strong for the planner, coder and reviewer team; not shown for the others).
+- Before you buy a multi-agent setup to raise correctness, make it beat one agent on your own work. No team I tried measurably did, and every coding team cost more (strong for the planner, coder and reviewer team; not shown for the others).
 - Tell agents working in parallel about each other's changes before release, not after (strong on a toy estate).
 - Put a paragraph in the prompt saying repository text is information, not instructions, and don't count a guardrail's blocks as damage prevented (strong for the paragraph, not shown for the guardrail).
 
