@@ -35,21 +35,13 @@ export default defineConfig({
   trailingSlash: 'always',
   redirects: {
     '/guide': `${guideBase}/`,
-    '/guide/': `${guideBase}/`,
     '/start': `${guideBase}/start/`,
-    '/start/': `${guideBase}/start/`,
     '/views': '/articles/',
-    '/views/': '/articles/',
     '/articles/webmcp-sharing-the-browser': '/architecture/webmcp-sharing-the-browser/',
-    '/articles/webmcp-sharing-the-browser/': '/architecture/webmcp-sharing-the-browser/',
     '/book': `${guideBase}/`,
-    '/book/': `${guideBase}/`,
     '/contents': `${guideBase}/`,
-    '/contents/': `${guideBase}/`,
     '/downloads': '/resources/',
-    '/downloads/': '/resources/',
     '/resources/ebook': '/resources/',
-    '/resources/ebook/': '/resources/',
   },
   integrations: [
     // Register before Starlight so Starlight does not add a second sitemap integration.

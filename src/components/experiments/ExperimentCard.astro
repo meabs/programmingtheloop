@@ -87,7 +87,8 @@ const plotAxis = plotted.length > 0 ? axisFor(plotted.map((r) => r.point)) : nul
   .exp-plot-caption { margin: 0; font: .66rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .03em; color: var(--ink-faint); }
   .exp-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .exp-figure { margin: 0; padding: 1rem 1.25rem; text-align: center; font-size: clamp(1.75rem, 5.5vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .exp-figure.is-long { font-size: clamp(1.05rem, 3.6vw, 1.35rem); letter-spacing: -.01em; line-height: 1.3; font-weight: 650; }
+  /* Small text on the tinted panel: --accent is about 4.3:1 there, so use ink. */
+  .exp-figure.is-long { font-size: clamp(1.05rem, 3.6vw, 1.35rem); letter-spacing: -.01em; line-height: 1.3; font-weight: 650; color: var(--ink); }
   .exp-body { display: flex; flex-direction: column; gap: .4rem; padding: .85rem 1rem 1rem; flex: 1; }
   .exp-meta { display: flex; justify-content: space-between; gap: .75rem; margin: 0; font: .68rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); }
   .exp-title { margin: 0; font-size: 1.08rem; line-height: 1.3; }

@@ -138,6 +138,10 @@ const jsonLd = articleJsonLd({
   .news-item-body :global(p:last-child) {
     margin-bottom: 0;
   }
+  /* Long identifiers (env vars, setting names) must wrap on phones. */
+  .news-item .news-item-body :global(code) {
+    overflow-wrap: anywhere;
+  }
   .news-item-source {
     color: var(--accent, #0f6b5c);
     font-weight: 600;
