@@ -10,6 +10,8 @@ const articleSchema = z.object({
   date: z.coerce.date(),
   /** One-line card summary; falls back to description. */
   summary: z.string().optional(),
+  /** Optional subtitle shown under the title on the article page. */
+  subtitle: z.string().optional(),
   /** Optional homepage editorial pick. */
   featured: z.boolean().default(false),
   /** Set true to keep a file without publishing it. */

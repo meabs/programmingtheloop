@@ -47,6 +47,7 @@ const jsonLd = articleJsonLd({
     <div class="wrap">
       <p class="section-label">Article · {formatItemDate(post.data.date)}</p>
       <h1>{post.data.title}</h1>
+      {post.data.subtitle && <p>{post.data.subtitle}</p>}
       {post.data.video && (
         <p class="actions"><a class="button primary" href="#video">{post.data.video.label ?? 'Watch the video'} →</a></p>
       )}
