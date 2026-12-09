@@ -2477,12 +2477,24 @@ html.js-motion .reveal:not(.is-visible) { opacity: 1; transform: none; }
   overflow-wrap: break-word;
 }
 .view-prose table.table-prose td:first-child {
-  white-space: nowrap;
+  /* Wrap, so a sentence-long first cell can't push the table past the column. */
+  min-width: 6rem;
   font-weight: 600;
   color: var(--ink);
 }
 .view-prose table.table-prose td {
   vertical-align: top;
+}
+
+/* A prose table with many columns that still can't fit scrolls inside the column (set by prose-enhance). */
+.view-prose table.table-prose.table-scroll {
+  display: block;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--bg) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 30%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--scroll-shade), transparent) left / 0.9rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--scroll-shade), transparent) right / 0.9rem 100% no-repeat scroll;
 }
 
 @media (max-width: 640px) {

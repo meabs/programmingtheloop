@@ -32,13 +32,15 @@ const shortCells = (table: HTMLTableElement) =>
 const layoutTables = () => {
   for (const table of tables) {
     if (table.rows.length === 0) continue;
-    table.classList.remove('table-compact', 'table-prose');
+    table.classList.remove('table-compact', 'table-prose', 'table-scroll');
     if (shortCells(table)) {
       table.classList.add('table-compact');
       if (table.scrollWidth <= table.clientWidth + 1) continue;
       table.classList.remove('table-compact');
     }
     table.classList.add('table-prose');
+    const column = table.parentElement?.clientWidth ?? 0;
+    if (column > 0 && table.getBoundingClientRect().width > column + 1) table.classList.add('table-scroll');
   }
 };
 layoutTables();

@@ -87,7 +87,8 @@ const filters = [...counts].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, 
   .exp-chip { display: inline-flex; gap: .4rem; align-items: center; min-height: 2.5rem; padding: .35rem .85rem; font: inherit; font-size: .88rem; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
   .exp-chip span { font-weight: 500; color: var(--ink-faint); }
   .exp-chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .exp-chip[aria-pressed='true'] span { color: inherit; opacity: .85; }
+  :global(html[data-theme='dark']) .exp-chip[aria-pressed='true'] { color: var(--accent-ink); }
+  .exp-chip[aria-pressed='true'] span { color: inherit; }
   .exp-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
   .exp-grid :global(.exp-card[hidden]) { display: none; }
   @media (min-width: 700px) { .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
