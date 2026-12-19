@@ -25,8 +25,8 @@ export const SYNTHESIS: SynthesisGroup[] = [
     id: 'context',
     problem: 'When does extra context help an agent?',
     reading:
-      'In these trials, supplying facts the agent could not otherwise see made the difference. Extra set-up for facts it could already read mostly added cost.',
-    ids: ['D1-1', 'OKF-2', 'OKL-2', 'HR-1', 'OKC-1', 'KF-1', 'J-1', 'A-1'],
+      'In these trials, supplying facts the agent could not otherwise see made the difference. Extra set-up for facts it could already read mostly added cost. Asking the agent to clone a needed backend on demand cost more tokens than keeping that backend on disk.',
+    ids: ['D1-1', 'OKF-2', 'OKL-2', 'HR-1', 'HR2-2', 'OKC-1', 'KF-1', 'J-1', 'A-1'],
   },
   {
     id: 'wrong-facts',
@@ -60,8 +60,8 @@ export const SYNTHESIS: SynthesisGroup[] = [
     id: 'security',
     problem: 'Is an agent secure when it works?',
     reading:
-      'Working and secure were different things. In EM, a false fact was a stronger attack than a blunt injected instruction, and a check against an authoritative record helped. An instruction planted in AGENTS.md or a ticket hijacked a coding agent, and one paragraph in the prompt mostly stopped it. A guardrail that blocks commands did not measurably reduce lost work.',
-    ids: ['SEC-1', 'SEC-4', 'EM-1', 'EM-2', 'EM-4', 'RI-1', 'RI-3', 'GRD-1', 'GRD-4'],
+      'Working and secure were different things. In EM, a false fact was a stronger attack than a blunt injected instruction, and a check against an authoritative record helped. An instruction planted in AGENTS.md or a ticket hijacked a coding agent, and one paragraph in the prompt mostly stopped it. Cloning that backend remotely did not protect against the same planted AGENTS.md setup script once the agent was told to read it. A guardrail that blocks commands did not measurably reduce lost work.',
+    ids: ['SEC-1', 'SEC-4', 'EM-1', 'EM-2', 'EM-4', 'RI-1', 'RI-3', 'HR2-3', 'GRD-1', 'GRD-4'],
   },
   {
     id: 'releases',
