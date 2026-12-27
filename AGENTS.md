@@ -63,5 +63,6 @@ For any visual change, also load the built page at 390px and 1440px, light and d
 - Guide (Starlight) chrome: `src/components/starlight/Header.astro` (same brand and main nav as the site) and `src/styles/starlight.css` (tokens mapped to the site's). The theme is shared between the two via `ptl-theme` / `starlight-theme`; keep that in sync if you touch either toggle.
 - Redirects and sitemap filter: `astro.config.mjs`. Don't add old redirect stubs to the sitemap.
 - Route baseline: `docs/route-baseline.txt`; add new routes there.
+- App feed: `src/pages/content.json.ts` publishes every published post and current finding as `/content.json`, built from the same records as the pages. The iOS app reads it, so adding a field is fine, but renaming or removing one needs a new `FORMAT` number.
 
 - **Cards:** experiment cards (`ExperimentCard`) and writing cards (`WritingCard`) share one structure: label and date, title, a two-line question or summary (full text in the tooltip), at most three topic tags, a link. Experiment cards add one headline number and a fixed-height preview (plot, chart image, or a stat block). Writing cards have no image area. Never put the long summary on a card.
