@@ -8,6 +8,7 @@
 /articles/
 /articles/rss.xml
 /book/
+/content.json
 /contents/
 /downloads/
 /experiments/

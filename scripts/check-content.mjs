@@ -506,6 +506,7 @@ export function declaredSourceRoutes() {
   routes.add('/experiments/rss.xml');
   routes.add('/news/');
   routes.add('/news/rss.xml');
+  routes.add('/content.json');
   for (const f of listMarkdownFiles(join(ROOT, 'src/content/news'))) {
     const id = relative(join(ROOT, 'src/content/news'), f).replace(/\.(md|mdx)$/, '');
     if (id.includes('do-not-publish') || id.startsWith('.')) continue;
