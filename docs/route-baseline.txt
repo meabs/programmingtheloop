@@ -3,6 +3,7 @@
 /about/
 /about/methodology/
 /about/references/
+/app-privacy/
 /architecture/
 /architecture/rss.xml
 /articles/
