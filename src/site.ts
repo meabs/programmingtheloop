@@ -367,7 +367,12 @@ export const CHAPTERS = [
   },
 ] as const;
 
+/** Lowest iOS / iPadOS version the App Store lists for the app. */
+export const APP_MIN_OS = 'iOS 27 or iPadOS 27';
+
 export const LINKS = {
+  /** No country in the path, so the App Store opens each reader's own store. */
+  appStore: 'https://apps.apple.com/app/id6853116429',
   pdf: PDF_PATH,
   workedExample: 'https://github.com/meabs/ProgrammingTheLoop-WorkedExample',
   feedbackIssue: 'https://github.com/meabs/ProgrammingTheLoop-WorkedExample/issues/new/choose',

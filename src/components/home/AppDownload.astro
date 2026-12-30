@@ -1,0 +1,20 @@
+---
+import { APP_MIN_OS, LINKS } from '../../site';
+---
+<section class="app-download" aria-labelledby="app-title">
+  <div class="wrap">
+    <h2 class="section-title" id="app-title">The app for iPhone and iPad</h2>
+    <p>Predict what an experiment found before you see the result, break a simulated agent loop, and train a tiny language model on your own device. Free, with no account and no adverts. Needs {APP_MIN_OS} or later.</p>
+    <div class="actions">
+      <a class="button primary" href={LINKS.appStore} rel="noopener noreferrer">Get it on the App Store ↗</a>
+      <a class="button" href="/app-privacy/">App privacy →</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .app-download { padding: 2.25rem 0; border-top: 1px solid var(--line); }
+  .app-download :global(h2) { margin-top: 0; }
+  .app-download p { max-width: 44rem; color: var(--ink-muted); }
+  .app-download .actions { margin-top: 1.25rem; }
+</style>
