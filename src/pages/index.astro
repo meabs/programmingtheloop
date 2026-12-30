@@ -11,6 +11,7 @@ import {
 import { personJsonLd, websiteJsonLd } from '../lib/seo';
 import ResultPlot from '../components/experiments/ResultPlot.astro';
 import Strongest from '../components/home/Strongest.astro';
+import AppDownload from '../components/home/AppDownload.astro';
 import Follow from '../components/home/Follow.astro';
 import HowToRead from '../components/home/HowToRead.astro';
 import { latestExperiments, latestWriting } from '../lib/home-selection.mjs';
@@ -128,6 +129,8 @@ const heroAxis = heroPoint ? axisFor([heroPoint]) : null;
       </div>
     </div>
   </section>}
+
+  <AppDownload />
 
   {latestNews.length > 0 && <section class="publication-section home-news" aria-labelledby="news-title">
     <div class="wrap">
