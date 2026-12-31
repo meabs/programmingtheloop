@@ -1,0 +1,9 @@
+---
+import ProsePage from '../../layouts/ProsePage.astro';
+import { personJsonLd } from '../../lib/seo';
+import { Content, frontmatter } from '../../prose/about/index.mdx';
+---
+<ProsePage title={frontmatter.title} description={frontmatter.description} canonicalPath="/about/" jsonLd={[personJsonLd()]}>
+  <Content />
+  <p class="view-back"><a href="/about/methodology/">How to read claims on this site →</a> · <a href="/about/references/">References →</a></p>
+</ProsePage>

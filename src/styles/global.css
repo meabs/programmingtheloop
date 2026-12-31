@@ -247,12 +247,13 @@ a:hover {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
+/* A label above a heading says something the heading does not (a kind, a date). Sentence case, readable size. */
 .section-label {
   margin: 0 0 0.85rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  color: var(--ink-muted);
   font-weight: 500;
 }
 
@@ -2293,7 +2294,9 @@ h2.section-title { font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.15; l
 .page-body.news-listing .collection-grid { grid-template-columns: 1fr; }
 .page-body.news-listing .collection-card { border-right: 0; }
 
-/* Reading surfaces and independent row links. */
+/* Reading surfaces and independent row links. The text column starts at the same left edge as the page title. */
+.wrap.view-prose { max-width: none; }
+.wrap.view-prose > * { max-width: 70ch; }
 .view-prose { max-width: 70ch; }
 .view-prose pre, .view-prose .expressive-code { max-width: 100%; overflow-x: auto; }
 .view-prose img { max-width: 100%; height: auto; }

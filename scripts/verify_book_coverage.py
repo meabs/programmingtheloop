@@ -166,7 +166,7 @@ def main() -> int:
     book = BOOK.read_text()
     # Include guide/index.md (licence / about-the-guide) plus chapter pages.
     guide_text = "\n\n".join(p.read_text() for p in sorted(GUIDE.glob("*.md")))
-    about_licence = Path("src/content/docs/about/index.mdx")
+    about_licence = Path("src/prose/about/index.mdx")
     if about_licence.exists():
         guide_text = guide_text + "\n\n" + about_licence.read_text()
 

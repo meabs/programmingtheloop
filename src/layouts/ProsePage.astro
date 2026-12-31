@@ -1,0 +1,20 @@
+---
+// A plain prose page in the main site layout (About and its sub-pages). The text lives in src/prose/.
+import BaseLayout from './BaseLayout.astro';
+import { SITE_OG_IMAGE } from '../site';
+
+interface Props { title: string; description: string; canonicalPath: string; jsonLd?: Record<string, unknown>[] }
+const { title, description, canonicalPath, jsonLd } = Astro.props;
+---
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} ogImage={SITE_OG_IMAGE} jsonLd={jsonLd} searchable>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{title}</h1>
+    </div>
+  </header>
+  <div class="page-body">
+    <div class="wrap view-prose">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

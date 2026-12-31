@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ExperimentTabs from '../../components/experiments/ExperimentTabs.astro';
-import ExperimentCard from '../../components/experiments/ExperimentCard.astro';
+import ExperimentRow from '../../components/experiments/ExperimentRow.astro';
 import { SITE_OG_IMAGE } from '../../site';
 import { getPublishedExperiments } from '../../lib/collections';
 import { collectionJsonLd } from '../../lib/seo';
@@ -22,7 +22,6 @@ const filters = [...counts].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, 
 >
   <header class="page-head">
     <div class="wrap">
-      <p class="section-label">Original work</p>
       <h1>Experiments</h1>
       <p>
         Each item is one write-up: what I asked, what I measured, and where to read the full
@@ -50,17 +49,17 @@ const filters = [...counts].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, 
           </div>
         )}
       </div>
-      <div class="exp-grid" id="exp-grid">
-        {items.map((item) => <ExperimentCard item={item} />)}
-      </div>
+      <ul class="exp-rows" id="exp-rows">
+        {items.map((item) => <ExperimentRow item={item} />)}
+      </ul>
     </div>
   </div>
 </BaseLayout>
 
 <script>
-  // Progressive enhancement: without JavaScript every card stays visible and the chips stay hidden.
+  // Progressive enhancement: without JavaScript every row stays visible and the chips stay hidden.
   const bar = document.getElementById('exp-filters');
-  const cards = [...document.querySelectorAll<HTMLElement>('.exp-card')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.exp-row')];
   const shown = document.getElementById('exp-shown');
   if (bar) {
     bar.hidden = false;
@@ -82,15 +81,12 @@ const filters = [...counts].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, 
 
 <style>
   .exp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
-  .exp-count { margin: 0; font: .78rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); }
+  .exp-count { margin: 0; font-size: .9rem; color: var(--ink-muted); }
   .exp-filters { display: flex; flex-wrap: wrap; gap: .5rem; }
   .exp-chip { display: inline-flex; gap: .4rem; align-items: center; min-height: 2.5rem; padding: .35rem .85rem; font: inherit; font-size: .88rem; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
   .exp-chip span { font-weight: 500; color: var(--ink-faint); }
   .exp-chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
   :global(html[data-theme='dark']) .exp-chip[aria-pressed='true'] { color: var(--accent-ink); }
   .exp-chip[aria-pressed='true'] span { color: inherit; }
-  .exp-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
-  .exp-grid :global(.exp-card[hidden]) { display: none; }
-  @media (min-width: 700px) { .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 1100px) { .exp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .exp-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
 </style>
