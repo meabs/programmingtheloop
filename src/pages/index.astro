@@ -66,14 +66,18 @@ const heroAxis = heroPoint ? axisFor([heroPoint]) : null;
       {featured && <article class="editorial-feature">
         <div class="feature-meta"><span>Latest {featured.tag}</span><time datetime={featured.date.toISOString()}>{formatItemDate(featured.date)}</time></div>
         <h2><a href={featured.href}>{displayTitle(featured.title)}</a></h2>
-        {heroFinding && heroPoint && heroAxis ? (
+        {heroFinding ? (
           <>
             <p class="feature-finding">{heroFinding.statement}</p>
-            <div class="feature-result">
+            {(heroFinding.value || heroPoint) && <div class="feature-result">
               {heroFinding.value && <p class="feature-value">{heroFinding.value}</p>}
-              <ResultPlot rows={[{ point: heroPoint }]} axis={heroAxis} />
-              <p class="feature-caption">{kindCaption(heroPoint.kind)}{statusText(heroPoint) ? ` · ${statusText(heroPoint)}` : ''}</p>
-            </div>
+              {heroPoint && heroAxis && (
+                <>
+                  <ResultPlot rows={[{ point: heroPoint }]} axis={heroAxis} />
+                  <p class="feature-caption">{kindCaption(heroPoint.kind)}{statusText(heroPoint) ? ` · ${statusText(heroPoint)}` : ''}</p>
+                </>
+              )}
+            </div>}
           </>
         ) : (
           <p>{featured.summary}</p>

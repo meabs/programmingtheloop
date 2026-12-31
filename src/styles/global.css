@@ -91,6 +91,8 @@ html[data-theme='dark'] {
 
 html {
   scroll-behavior: smooth;
+  /* Jump links stop below the sticky header, not under it. */
+  scroll-padding-top: 5rem;
 }
 
 /* Smooth theme token transitions */
@@ -157,7 +159,8 @@ html.js-motion .page-grid {
   animation: grid-fade 1.1s ease both;
 }
 
-body > *:not(.page-grid) {
+/* Zero specificity: the sticky header and the off-screen skip link must be able to set their own position. */
+:where(body > *:not(.page-grid)) {
   position: relative;
   z-index: 1;
 }
@@ -187,7 +190,7 @@ a:hover {
   position: absolute;
   left: -9999px;
   top: 0;
-  z-index: 100;
+  z-index: 110;
   background: var(--accent);
   color: var(--accent-ink);
   padding: 0.6rem 1rem;
@@ -1593,6 +1596,21 @@ html[data-theme='dark'] .accent-rose .start-chapter {
   max-width: 40rem;
 }
 
+.page-head .section-label {
+  margin-bottom: 0.45rem;
+}
+
+.page-head .site-counts {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.page-head p:has(> .button) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
 .page-body {
   padding: 2.5rem 0 3.75rem;
 }
@@ -1740,7 +1758,7 @@ html[data-theme='dark'] .accent-rose .start-chapter {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0.35rem 0.55rem;
+  padding: 0.35rem 0;
 }
 
 .search-link {
