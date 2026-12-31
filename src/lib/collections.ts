@@ -1,6 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { NAV, type NavItem, type NavCollection } from '../site';
-import { selectFeatured, selectRecent } from './editorial.mjs';
 import {
   collectionIsVisible,
   visibleNavFromCounts,
@@ -12,16 +11,6 @@ export type ArchitecturePost = CollectionEntry<'architecture'>;
 export type Experiment = CollectionEntry<'experiments'>;
 export type GuideEntry = CollectionEntry<'guides'>;
 export type NewsPost = CollectionEntry<'news'>;
-
-export type LatestItem = {
-  kind: 'article' | 'architecture' | 'experiment' | 'guide' | 'news';
-  title: string;
-  summary: string;
-  date: Date;
-  href: string;
-  tag: string;
-  featured: boolean;
-};
 
 export function formatItemDate(date: Date): string {
   return date.toLocaleDateString('en-GB', {
@@ -127,80 +116,4 @@ export async function isCollectionNavVisible(
   collection: NavCollection,
 ): Promise<boolean> {
   return collectionIsVisible(collection, await getNavCollectionCounts());
-}
-
-/** Published material for homepage editorial selection. */
-export async function getHomepageItems(): Promise<LatestItem[]> {
-  const [articles, architecture, experiments, guides, news] = await Promise.all([
-    getPublishedArticles(),
-    getPublishedArchitecture(),
-    getPublishedExperiments(),
-    getPublishedGuides(),
-    getPublishedNews(),
-  ]);
-
-  const items: LatestItem[] = [
-    ...articles.map((a) => ({
-      kind: 'article' as const,
-      title: a.data.title,
-      summary: a.data.summary ?? a.data.description,
-      date: a.data.date,
-      href: articleHref(a),
-      tag: 'Article',
-      featured: a.data.featured,
-    })),
-    ...architecture.map((a) => ({
-      kind: 'architecture' as const,
-      title: a.data.title,
-      summary: a.data.summary ?? a.data.description,
-      date: a.data.date,
-      href: architectureHref(a),
-      tag: 'Architecture',
-      featured: a.data.featured,
-    })),
-    ...news.map((n) => ({
-      kind: 'news' as const,
-      title: n.data.title,
-      summary: n.data.summary,
-      date: n.data.date,
-      href: newsHref(n),
-      tag: 'News',
-      featured: n.data.featured,
-    })),
-    ...experiments.map((e) => ({
-      kind: 'experiment' as const,
-      title: e.data.title,
-      summary: e.data.summary,
-      date: e.data.date,
-      href: experimentHref(e),
-      tag: e.data.type,
-      featured: e.data.featured,
-    })),
-    ...guides.map((g) => ({
-      kind: 'guide' as const,
-      title: g.data.title,
-      summary: g.data.summary,
-      date: g.data.date,
-      href: g.data.href,
-      tag: 'Guide',
-      featured: g.data.featured,
-    })),
-  ];
-
-  return items;
-}
-
-export async function getHomepageSelection(limit = 6): Promise<{
-  featured: LatestItem | undefined;
-  recent: LatestItem[];
-}> {
-  const items = await getHomepageItems();
-  const featured = selectFeatured(items) as LatestItem | undefined;
-  return { featured, recent: selectRecent(items, featured?.href, limit) as LatestItem[] };
-}
-
-/** Newest items across articles, architecture, news, experiments and guides. */
-export async function getLatestItems(limit = 5): Promise<LatestItem[]> {
-  const items = await getHomepageItems();
-  return items.sort((a, b) => b.date.valueOf() - a.date.valueOf()).slice(0, limit);
 }

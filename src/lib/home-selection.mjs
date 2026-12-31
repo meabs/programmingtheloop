@@ -21,19 +21,14 @@ export function featuredFirst(items) {
   return [...items.filter((i) => i.featured), ...items.filter((i) => !i.featured)];
 }
 
-/**
- * Newest written pieces (articles and architecture posts) for the home page, newest first, never the one
- * already shown in the hero.
- * items: { href, date, ... }
- */
-export function latestWriting(items, excludeHref, limit = 5) {
-  return items
-    .filter((i) => i.href !== excludeHref)
+/** Newest written pieces (articles and architecture posts), newest first. items: { href, date, ... } */
+export function latestWriting(items, limit = 5) {
+  return [...items]
     .sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.href.localeCompare(b.href))
     .slice(0, limit);
 }
 
-/** Newest experiments for the carousel, never the one already shown in the hero. */
-export function latestExperiments(items, excludeHref, limit = 5) {
-  return latestWriting(items, excludeHref, limit);
+/** Newest experiments, by the same rule. */
+export function latestExperiments(items, limit = 3) {
+  return latestWriting(items, limit);
 }
