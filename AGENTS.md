@@ -49,6 +49,8 @@ For any visual change, also load the built page at 390px and 1440px, light and d
 - Use the tokens in `src/styles/global.css` (`--ink`, `--ink-muted`, `--ink-faint`, `--accent`, `--surface`, …). No new hard-coded colours.
 - Muted text must keep 4.5:1 contrast on the page and card surfaces in both themes. Don't use `--accent` as small text on tinted panels (about 4:1).
 - Display type: letter-spacing no tighter than `-0.02em`.
+- **One drawing for a result, everywhere:** a line, a bar for the 95% interval, a dot for the result and a tick at no change, as in the home page guess. `ResultPlot` is the small version; the lead finding on an experiment page is the large one (`FindingsTable`, axis from `leadAxis`).
+- **Experiment pages are answer first:** title, description (the short answer), then the findings. The lead finding (`featured`, else the first with a plottable interval) is drawn large; every finding keeps its statement, result and limits visible, and its bullets, method, measure, sample and source open under "Detail and method". The full question, runs and agents follow the findings.
 - Show results with `ResultPlot` and the findings block, not with large coloured figures. A result whose interval includes no change, or whose adjusted test found no difference, must look neutral.
 - Experiment cards derive their preview from the findings. Use a chart image only for in-page figures, with real alt text. Don't add decorative chips, gradients or icons.
 - Brand mark: `src/components/BrandMark.astro`, an open ring with an orange dot, used by both headers. `public/favicon.svg` and `favicon.png` carry the same drawing; change them together. `--guess` orange means the visitor's guess, and is not for text.

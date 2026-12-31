@@ -90,6 +90,19 @@ export function axisFor(points: ResultPoint[]): Axis {
   return { min, max, nullAt, pos: (v) => ((v - min) / (max - min)) * 100 };
 }
 
+/**
+ * The axis for one result drawn large, as on the home page guess: no change sits in the middle for a difference in
+ * points, a proportion runs from 0 to 100, and a ratio keeps the padded range.
+ */
+export function leadAxis(p: ResultPoint): Axis {
+  if (p.kind === 'ratio') return axisFor([p]);
+  if (p.kind === 'pct') return { min: 0, max: 100, nullAt: null, pos: (v) => v };
+  const raw = Math.max(Math.abs(p.low), Math.abs(p.high)) * 1.2;
+  const step = raw <= 10 ? 5 : raw <= 50 ? 10 : 25;
+  const reach = Math.ceil(raw / step) * step;
+  return { min: -reach, max: reach, nullAt: 0, pos: (v) => ((v + reach) / (2 * reach)) * 100 };
+}
+
 export function formatPoint(kind: ResultKind, v: number): string {
   const abs = Math.abs(v);
   const s = abs >= 100 ? abs.toFixed(0) : abs.toFixed(abs % 1 === 0 ? 0 : 1);
