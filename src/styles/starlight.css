@@ -2,6 +2,7 @@
 
 :root {
   --ptl-guess: #d9691e; /* --guess in global.css */
+  --ptl-surface: #fffcf8; /* --surface in global.css */
   color-scheme: light;
   --sl-color-accent-low: #d5ebe8;
   --sl-color-accent: #0f766e;
@@ -23,6 +24,7 @@
 
 :root[data-theme='dark'] {
   --ptl-guess: #ffb27a;
+  --ptl-surface: #12161e;
   color-scheme: dark;
   --sl-color-accent-low: #0c2a28;
   --sl-color-accent: #2dd4bf;
@@ -322,4 +324,9 @@
   .guide-stat:last-child {
     border-bottom: 0;
   }
+}
+
+/* Room in the header for the "Menu" button (MobileMenuToggle), which is wider than Starlight's round one. */
+@media (max-width: 49.99rem) {
+  [data-has-sidebar] .header { padding-inline-end: calc(var(--sl-nav-pad-x) + 4rem + .4rem); }
 }

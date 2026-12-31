@@ -79,8 +79,8 @@ export const NAV: readonly NavItem[] = [
   },
   { label: 'Architecture', href: '/architecture/', collection: 'architecture', match: ['/architecture/'] },
   { label: 'Articles', href: '/articles/', collection: 'articles', match: ['/articles/'] },
-  // Book hub: show once at least one guide is published.
-  { label: 'Guide', href: '/guides/', collection: 'guides', minItems: 1, match: ['/guides/', '/guide/', '/resources/'] },
+  // Straight to the book while it is the only guide (the /guides/ hub then only adds a click); show once it is published.
+  { label: 'Guide', href: '/guides/programming-the-loop/', collection: 'guides', minItems: 1, match: ['/guides/', '/guide/', '/resources/'] },
   { label: 'About', href: '/about/', always: true },
 ];
 

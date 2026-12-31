@@ -20,10 +20,8 @@ const topics = (d.topics ?? []).filter(isTopicId).slice(0, 3);
 const label = d.experimentId ?? '';
 const headline = cardHeadline(finding);
 
-// The preview shows the headline itself when it is a stat block; otherwise one headline number sits under the title.
-const statBlock = (plotted: unknown[]) => plotted.length === 0 && !d.previewImage;
-
-// Preview: up to three intervals of one unit, on a shared axis. Falls back to the chart image or headline figure.
+// Plot: up to three intervals of one unit, on a shared axis, under the headline. A card with no plottable interval has none;
+// chart images are for the experiment page, where they can be read.
 const live = (d.findings ?? []).filter((f) => f.status !== 'superseded');
 const withPoint = live
   .map((f) => ({ f, point: toResultPoint(f) }))
@@ -33,28 +31,16 @@ const plotted = lead
   ? [lead, ...withPoint.filter((r) => r !== lead && r.point.kind === lead.point.kind)].slice(0, 3)
   : [];
 const plotAxis = plotted.length > 0 ? axisFor(plotted.map((r) => r.point)) : null;
+// A plot row's label is the finding's own value. A long value is cut at its first bracket, never mid-phrase.
+const rowText = (id: string, value: string | undefined) => {
+  const v = (value ?? '').trim();
+  const short = v.length <= 34 ? v : v.split(/\s*[(;]/)[0];
+  return short && short.length <= 34 ? `${id} · ${short}` : id;
+};
+// The second line (what was measured) shows only when the headline is short enough to leave room for it.
+const showMetric = !!finding?.metric && (headline?.text.length ?? 0) + finding.metric.length <= 90;
 ---
 <article class="exp-card" data-topics={topics.join(' ')}>
-  <div class:list={['exp-preview', { 'has-plot': plotted.length > 0, 'has-image': plotted.length === 0 && !!d.previewImage, 'is-text': plotted.length === 0 && !d.previewImage }]}>
-    {plotted.length > 0 && plotAxis ? (
-      <div class="exp-plot">
-        <ResultPlot
-          compact
-          axis={plotAxis}
-          rows={plotted.map((r) => ({ text: `${r.f.id} · ${r.f.value ?? ''}`, point: r.point }))}
-        />
-        <p class="exp-plot-caption">{kindCaption(lead.point.kind)}</p>
-      </div>
-    ) : d.previewImage ? (
-      <img src={d.previewImage} alt={d.previewAlt ?? ''} loading="lazy" width="1800" height="920" />
-    ) : headline ? (
-      <p class:list={['exp-figure', { 'is-long': headline.text.length > 28 || headline.notMeasurable }]}>
-        {headline.text}
-      </p>
-    ) : (
-      <p class="exp-figure is-long">{d.type}</p>
-    )}
-  </div>
   <div class="exp-body">
     <p class="exp-meta">
       <span>{d.type}{label && <> · {label}</>}</span>
@@ -62,8 +48,20 @@ const plotAxis = plotted.length > 0 ? axisFor(plotted.map((r) => r.point)) : nul
     </p>
     <h2 class="exp-title"><a href={experimentHref(item)}>{displayTitle(d.title)}</a></h2>
     {d.question && <p class="exp-question" title={d.question}>{d.question}</p>}
-    {headline && !statBlock(plotted) && (
-      <p class="exp-headline"><strong>{headline.text}</strong>{finding?.metric && <span> · {finding.metric}</span>}</p>
+    {headline ? (
+      <p class="exp-headline"><strong>{headline.text}</strong>{showMetric && <span> · {finding!.metric}</span>}</p>
+    ) : (
+      <p class="exp-headline">{d.type}</p>
+    )}
+    {plotted.length > 0 && plotAxis && (
+      <div class="exp-plot">
+        <ResultPlot
+          compact
+          axis={plotAxis}
+          rows={plotted.map((r) => ({ text: rowText(r.f.id, r.f.value), point: r.point }))}
+        />
+        <p class="exp-plot-caption">{kindCaption(lead.point.kind)}</p>
+      </div>
     )}
     {topics.length > 0 && (
       <ul class="exp-topics">
@@ -79,16 +77,8 @@ const plotAxis = plotted.length > 0 ? axisFor(plotted.map((r) => r.point)) : nul
 <style>
   .exp-card { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); transition: border-color .18s ease; }
   .exp-card:hover, .exp-card:focus-within { border-color: var(--accent); }
-  .exp-preview { aspect-ratio: 2 / 1; display: grid; place-items: center; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--accent-soft, rgba(13,122,114,.1)); }
-  .exp-preview.has-image { background: #fff; }
-  .exp-preview.has-plot { aspect-ratio: auto; display: block; background: var(--surface); }
-  @media (min-width: 641px) { .exp-preview { height: 10.5rem; aspect-ratio: auto; } .exp-preview.has-plot .exp-plot { height: 100%; align-content: center; } }
-  .exp-plot { box-sizing: border-box; width: 100%; align-content: start; padding: .9rem 1rem .8rem; display: grid; gap: .6rem; }
-  .exp-plot-caption { margin: 0; font: .66rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .03em; color: var(--ink-faint); }
-  .exp-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .exp-figure { margin: 0; padding: 1rem 1.25rem; text-align: center; font-size: clamp(1.75rem, 5.5vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  /* Small text on the tinted panel: --accent is about 4.3:1 there, so use ink. */
-  .exp-figure.is-long { font-size: clamp(1.05rem, 3.6vw, 1.35rem); letter-spacing: -.01em; line-height: 1.3; font-weight: 650; color: var(--ink); }
+  .exp-plot { display: grid; gap: .5rem; margin-top: .35rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+  .exp-plot-caption { margin: 0; font-size: .75rem; color: var(--ink-faint); }
   .exp-body { display: flex; flex-direction: column; gap: .4rem; padding: .85rem 1rem 1rem; flex: 1; }
   .exp-meta { display: flex; justify-content: space-between; gap: .75rem; margin: 0; font: .68rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); }
   .exp-title { margin: 0; font-size: 1.08rem; line-height: 1.3; }
@@ -97,7 +87,7 @@ const plotAxis = plotted.length > 0 ? axisFor(plotted.map((r) => r.point)) : nul
   .exp-title a:focus-visible { outline: none; }
   .exp-card:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .exp-question { margin: 0; font-size: .9rem; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .exp-headline { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--ink-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .exp-headline { margin: 0; font-size: .9rem; line-height: 1.35; color: var(--ink-muted); overflow-wrap: anywhere; }
   .exp-headline strong { color: var(--ink); font-variant-numeric: tabular-nums; }
   .exp-topics { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: .1rem 0 0; padding: 0; position: relative; z-index: 1; }
   .exp-topics li { margin: 0; }
@@ -105,9 +95,6 @@ const plotAxis = plotted.length > 0 ? axisFor(plotted.map((r) => r.point)) : nul
   .exp-topics a:hover { color: var(--accent); border-color: var(--accent); }
   .exp-open { margin-top: auto; padding-top: .4rem; font-size: .88rem; font-weight: 600; color: var(--accent); }
   @media (max-width: 640px) {
-    .exp-preview.is-text { aspect-ratio: auto; min-height: 0; padding: .35rem 0; }
-    .exp-figure { padding: .65rem .9rem; font-size: 1.35rem; }
-    .exp-figure.is-long { font-size: 1.05rem; }
     .exp-body { padding: .75rem .85rem .9rem; gap: .35rem; }
     .exp-question { -webkit-line-clamp: 2; font-size: .88rem; }
   }

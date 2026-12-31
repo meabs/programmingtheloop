@@ -118,10 +118,10 @@ const items = PREDICTIONS.map((p) => {
       input.disabled = true;
       draw();
       item.querySelector<HTMLElement>('.predict-answer')!.focus({ preventScroll: true });
-      // On a phone the answer can sit below the fold; bring the scale and the answer into view together.
+      // On a phone the answer can sit below the fold; bring it into view with its question still above it.
       const foot = item.querySelector<HTMLElement>('.predict-foot')!;
       if (foot.getBoundingClientRect().bottom > innerHeight) {
-        item.querySelector('.predict-scale')!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        item.querySelector('.predict-ask')!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
     });
     item.querySelector('[data-next]')!.addEventListener('click', () => {
@@ -140,7 +140,7 @@ const items = PREDICTIONS.map((p) => {
   .predict p { margin: 0; }
   .predict-lead { margin: 0; font-size: 1.125rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--predict-muted); }
   .predict-item { margin-top: clamp(1.25rem, 2.2vw, 1.9rem); }
-  .predict-ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.1rem 4rem; }
+  .predict-ask { scroll-margin-top: 4.75rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.1rem 4rem; }
   .predict-ask h2 { flex: 2 1 37rem; min-width: 0; margin: 0; font-size: clamp(2.3rem, 5vw, 4.25rem); font-weight: 700; line-height: 1.03; letter-spacing: -.02em; text-wrap: balance; }
   .predict-ask h2:focus, .predict-answer:focus { outline: none; }
   .predict-ask p { flex: 1 1 18rem; min-width: 0; font-size: 1.15rem; line-height: 1.5; padding-bottom: .4rem; }
@@ -160,7 +160,7 @@ const items = PREDICTIONS.map((p) => {
   .predict-guess { top: 12px; white-space: nowrap; font-size: 1.1rem; font-weight: 700; line-height: 1.4; color: var(--predict-guess); font-variant-numeric: tabular-nums; }
   .predict-ends { display: flex; justify-content: space-between; gap: 1.25rem; padding-top: .5rem; color: var(--predict-muted); }
 
-  .predict-foot { display: grid; min-height: 10.75rem; margin-top: 1.5rem; }
+  .predict-foot { display: grid; margin-top: 1.5rem; }
   .predict-before { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .9rem 1.6rem; color: var(--predict-muted); }
   .predict-result { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1.25rem 4rem; }
   .predict-result > div:first-child { flex: 2 1 30rem; min-width: 0; }

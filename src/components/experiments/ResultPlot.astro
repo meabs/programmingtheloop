@@ -44,13 +44,13 @@ const style = (p: ResultPoint) => {
 <style>
   .rp { display: grid; gap: .55rem; width: 100%; min-width: 0; }
   .rp-row { display: grid; gap: .2rem; min-width: 0; }
-  .rp-text { margin: 0; font: .7rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .02em; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rp-track { position: relative; height: 14px; }
-  .rp-null { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 1px dashed var(--ink-faint); }
-  .rp-bar { position: absolute; top: 5px; height: 4px; min-width: 3px; border-radius: 2px; background: var(--accent); }
+  .rp-text { margin: 0; font: .7rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .02em; color: var(--ink-muted); overflow-wrap: anywhere; }
+  /* The same drawing as the home page guess, small: a line, a bar for the interval, a dot for the result, a tick at no change. */
+  .rp-track { position: relative; height: 14px; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 6px / 100% 2px no-repeat; }
+  .rp-null { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--line-strong); }
+  .rp-bar { position: absolute; top: 3px; height: 8px; min-width: 8px; border-radius: 4px; background: var(--accent); }
   .rp-bar.is-includes-null, .rp-bar.is-no-difference { background: var(--ink-faint); }
-  .rp-dot { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; box-sizing: border-box; background: var(--accent); border: 2px solid var(--surface); }
-  .rp-dot.is-includes-null, .rp-dot.is-no-difference { background: var(--surface); border: 2px solid var(--ink-faint); }
+  .rp-dot { position: absolute; top: 4px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--surface); }
   .rp-axis { position: relative; height: .9rem; }
   .rp-axis span { position: absolute; top: 0; transform: translateX(-50%); font: .68rem 'IBM Plex Mono', ui-monospace, monospace; color: var(--ink-faint); }
   .is-compact { gap: .5rem; }
