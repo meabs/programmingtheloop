@@ -1,24 +1,33 @@
 ---
+// About and Follow in one section: who writes this, and where new experiments appear.
 import { LINKS } from '../../site';
 ---
 <section class="follow" aria-labelledby="follow-title">
-  <div class="wrap">
-    <h2 class="section-title" id="follow-title">Follow new experiments</h2>
-    <p>Each experiment is published here with its method, data and limits. The channel explains the work in video; the site holds the evidence.</p>
-    <ul>
-      <li><a href={LINKS.youtube} rel="noopener noreferrer">YouTube: Frugal AI Engineer ↗</a></li>
-      <li><a href="/experiments/rss.xml">RSS: new experiments</a></li>
-      <li><a href={LINKS.discussions} rel="noopener noreferrer">GitHub Discussions ↗</a></li>
-      <li><a href={LINKS.linkedin} rel="noopener noreferrer">LinkedIn ↗</a></li>
-    </ul>
+  <div class="wrap follow-grid">
+    <h2 class="section-title" id="follow-title">About and follow</h2>
+    <div>
+      <p>I'm Garry Meaburn. I use this space to work through practical technical questions, share original work and offer evidence-based opinions. Findings are measured; recommendations are judgement.</p>
+      <p>Each experiment is published here with its method, data and limits. The channel explains the work in video; the site holds the evidence.</p>
+      <ul>
+        <li><a href="/about/">More about me →</a></li>
+        <li><a href={LINKS.youtube} rel="noopener noreferrer">YouTube: Frugal AI Engineer ↗</a></li>
+        <li><a href="/experiments/rss.xml">RSS: new experiments</a></li>
+        <li><a href={LINKS.discussions} rel="noopener noreferrer">GitHub Discussions ↗</a></li>
+        <li><a href={LINKS.githubAuthor} rel="noopener noreferrer">GitHub ↗</a></li>
+        <li><a href={LINKS.x} rel="noopener noreferrer">X ↗</a></li>
+        <li><a href={LINKS.linkedin} rel="noopener noreferrer">LinkedIn ↗</a></li>
+      </ul>
+    </div>
   </div>
 </section>
 
 <style>
-  .follow { padding: 2.25rem 0; border-top: 1px solid var(--line); }
-  .follow :global(h2) { margin-top: 0; }
-  .follow p { max-width: 44rem; color: var(--ink-muted); }
-  .follow ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1rem 0 0; padding: 0; }
+  .follow { padding: 3rem 0; border-top: 1px solid var(--line); }
+  .follow-grid { display: grid; grid-template-columns: .7fr 1fr; gap: 1rem 2rem; }
+  @media (max-width: 760px) { .follow-grid { grid-template-columns: 1fr; } }
+  .follow :global(h2) { margin: 0; }
+  .follow p { max-width: 60ch; margin: 0 0 .75rem; color: var(--ink-muted); }
+  .follow ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: .5rem 0 0; padding: 0; }
   .follow li { margin: 0; }
   .follow a { display: inline-flex; align-items: center; min-height: 2.5rem; font-weight: 600; }
 </style>

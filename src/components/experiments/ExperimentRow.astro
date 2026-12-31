@@ -1,0 +1,56 @@
+---
+/**
+ * One experiment as a row in a list: the question, the answer (the lead finding's statement, word for word),
+ * and a small plot when that finding has a plottable interval. The whole row is the link.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { TOPICS, isTopicId } from '../../data/topics';
+import { formatItemDate, experimentHref } from '../../lib/collections';
+import { axisFor, toResultPoint } from '../../lib/results';
+import ResultPlot from './ResultPlot.astro';
+import { displayTitle } from '../../lib/titles';
+
+interface Props {
+  item: CollectionEntry<'experiments'>;
+}
+
+const { item } = Astro.props;
+const d = item.data;
+const live = (d.findings ?? []).filter((f) => f.status !== 'superseded');
+// The same lead as the experiment page: featured, else the first that can be plotted, else the first.
+const lead = live.find((f) => f.featured) ?? live.find((f) => toResultPoint(f) !== null) ?? live[0];
+const point = toResultPoint(lead);
+const topics = (d.topics ?? []).filter(isTopicId);
+const answer = lead?.statement ?? d.summary ?? d.description;
+---
+<li class="exp-row" data-topics={topics.join(' ')}>
+  <div class="exp-row-ask">
+    <h2><a href={experimentHref(item)}>{displayTitle(d.title)}</a></h2>
+    <p class="exp-row-meta">
+      {d.type} · <time datetime={d.date.toISOString()}>{formatItemDate(d.date)}</time>{topics.length > 0 && <> · {topics.map((t) => TOPICS[t].title).join(', ')}</>}
+    </p>
+  </div>
+  <div class="exp-row-answer">
+    <p>{answer}</p>
+    {point && lead && (
+      <div class="exp-row-plot">
+        <ResultPlot axis={axisFor([point])} rows={[{ point }]} />
+        {lead.value && lead.value.length <= 40 && <span>{lead.value}</span>}
+      </div>
+    )}
+  </div>
+</li>
+
+<style>
+  .exp-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem 3rem; margin: 0; padding: 1.15rem 0; border-bottom: 1px solid var(--line-strong); }
+  .exp-row[hidden] { display: none; }
+  @media (min-width: 820px) { .exp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .exp-row h2 { margin: 0 0 .3rem; font-size: 1.15rem; font-weight: 650; line-height: 1.35; letter-spacing: -.01em; }
+  .exp-row a { color: var(--ink); text-decoration: none; }
+  .exp-row a::after { content: ''; position: absolute; inset: 0; }
+  .exp-row:hover a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+  .exp-row-meta { margin: 0; font-size: .85rem; line-height: 1.45; color: var(--ink-muted); }
+  .exp-row-answer p { margin: 0; line-height: 1.5; color: var(--ink-muted); overflow-wrap: anywhere; }
+  .exp-row-plot { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: .75rem; align-items: start; margin-top: .55rem; }
+  .exp-row-plot span { font-size: .85rem; font-weight: 600; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+</style>

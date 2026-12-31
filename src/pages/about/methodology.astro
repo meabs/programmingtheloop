@@ -1,0 +1,8 @@
+---
+import ProsePage from '../../layouts/ProsePage.astro';
+import { Content, frontmatter } from '../../prose/about/methodology.mdx';
+---
+<ProsePage title={frontmatter.title} description={frontmatter.description} canonicalPath="/about/methodology/">
+  <Content />
+  <p class="view-back"><a href="/about/">← About</a></p>
+</ProsePage>
