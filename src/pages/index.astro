@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WritingCard from '../components/home/WritingCard.astro';
 import ExperimentCard from '../components/experiments/ExperimentCard.astro';
-import { SITE_NAME, SITE_DESCRIPTION, SITE_OG_IMAGE, LINKS, PDF_PATH } from '../site';
+import { SITE_NAME, SITE_DESCRIPTION, SITE_OG_IMAGE, LINKS } from '../site';
 import {
   getHomepageSelection, getPublishedArticles, getPublishedArchitecture,
   getPublishedExperiments, getPublishedGuides, getPublishedNews,
@@ -11,7 +11,7 @@ import {
 import { personJsonLd, websiteJsonLd } from '../lib/seo';
 import ResultPlot from '../components/experiments/ResultPlot.astro';
 import Strongest from '../components/home/Strongest.astro';
-import AppDownload from '../components/home/AppDownload.astro';
+import BookAndApp from '../components/home/BookAndApp.astro';
 import Follow from '../components/home/Follow.astro';
 import HowToRead from '../components/home/HowToRead.astro';
 import { latestExperiments, latestWriting } from '../lib/home-selection.mjs';
@@ -117,20 +117,7 @@ const heroAxis = heroPoint ? axisFor([heroPoint]) : null;
     </div>
   </section>}
 
-  {guides.length > 0 && <section class="publication-section guide-feature" aria-labelledby="guide-feature-title">
-    <div class="wrap guide-feature-grid">
-      <img src="/book-cover.png" alt="Cover of Programming the Loop: What I Measured with Coding Agents" width="260" height="390" loading="lazy" />
-      <div>
-        <p class="section-label">Featured guide · Free ebook</p>
-        <h2 class="section-title" id="guide-feature-title">Programming the Loop</h2>
-        <p class="guide-subtitle">What I Measured with Coding Agents</p>
-        <p>Eleven chapters of practical engineering judgement and small controlled trials, with the evidence and its limits close to each conclusion. Read it online or keep the first edition PDF.</p>
-        <div class="actions"><a class="button primary" href="/guides/programming-the-loop/">Read online →</a><a class="button" href={PDF_PATH} download>Download PDF ↓</a><a class="button" href="/resources/">Resources →</a></div>
-      </div>
-    </div>
-  </section>}
-
-  <AppDownload />
+  {guides.length > 0 && <BookAndApp />}
 
   {latestNews.length > 0 && <section class="publication-section home-news" aria-labelledby="news-title">
     <div class="wrap">

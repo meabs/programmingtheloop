@@ -1,0 +1,67 @@
+---
+import { APP_MIN_OS, LINKS, PDF_PATH } from '../../site';
+---
+<section class="publication-section book-app" aria-labelledby="book-app-title">
+  <div class="wrap">
+    <div class="publication-heading"><div>
+      <h2 class="section-title" id="book-app-title">The book and the app</h2>
+      <p>Two ways into the same experiments. Both are free.</p>
+    </div></div>
+    <div class="pair">
+      <article>
+        <img src="/book-cover.png" alt="Cover of Programming the Loop: What I Measured with Coding Agents" width="200" height="300" loading="lazy" />
+        <header>
+          <h3>Read the book</h3>
+          <p>Online or as a PDF</p>
+        </header>
+        <div class="detail">
+          <p>Eleven chapters of practical engineering judgement and small controlled trials, with the evidence and its limits close to each conclusion.</p>
+          <div class="actions">
+            <a class="button primary" href="/guides/programming-the-loop/">Read online →</a>
+            <a class="button" href={PDF_PATH} download>Download PDF ↓</a>
+          </div>
+          <a class="more" href="/resources/">Resources →</a>
+        </div>
+      </article>
+      <article>
+        <img src="/app-screen.webp" alt="The app on an iPhone, asking “Do expiry dates stop an agent using old docs?” above a Make a prediction button" width="200" height="300" loading="lazy" />
+        <header>
+          <h3>Get the app</h3>
+          <p>For iPhone and iPad</p>
+        </header>
+        <div class="detail">
+          <p>Predict what an experiment found before you see the result, break a simulated agent loop, and train a tiny language model on your own device. Needs {APP_MIN_OS} or later.</p>
+          <div class="actions">
+            <a class="button primary" href={LINKS.appStore} rel="noopener noreferrer">Get it on the App Store ↗</a>
+          </div>
+          <a class="more" href="/app-privacy/">App privacy →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .book-app { background: var(--surface-2); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem clamp(2rem, 4vw, 3.5rem); }
+  /* The cover and the app picture share one size, so the two halves line up. */
+  article { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.75rem; }
+  img { grid-row: 1 / -1; display: block; width: 100%; height: auto; box-shadow: 8px 12px 30px #0002; }
+  h3 { margin: 0; font-size: 1.35rem; line-height: 1.2; letter-spacing: -0.02em; }
+  header p { margin: .3rem 0 0; color: var(--ink-muted); font-weight: 600; }
+  .detail { display: flex; flex-direction: column; align-items: flex-start; }
+  .detail p { max-width: 55ch; margin: .9rem 0 0; color: var(--ink-muted); }
+  /* Pinned to the bottom so the buttons line up even when the text wraps differently. */
+  .actions { margin-top: auto; padding-top: 1.25rem; }
+  .more { color: var(--ink); font-weight: 600; text-underline-offset: .2em; display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .35rem; }
+
+  @media (max-width: 1160px) {
+    .pair { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    article { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto; column-gap: 1.1rem; }
+    img { grid-row: auto; }
+    header { align-self: center; }
+    .detail { grid-column: 1 / -1; }
+  }
+</style>
