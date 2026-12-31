@@ -39,7 +39,7 @@ const picks = (selectHomeFindings(all, STRONGEST.map((p) => p.id)) as typeof all
           <div class="strongest-plot">{point && axis && <ResultPlot rows={[{ point }]} axis={axis} />}</div>
           <p class="strongest-caption">{point ? `${kindCaption(point.kind)}${statusText(point) ? ` · ${statusText(point)}` : ''}` : ''}</p>
           <p class="strongest-limit"><span>Limit</span> {f.limits.join('; ')}</p>
-          <a href={f.experimentHref}>{displayTitle(f.experimentTitle)} ({f.id}) →</a>
+          <a href={f.experimentHref}>{displayTitle(f.experimentTitle)} →</a>
         </li>
       ))}
     </ul>

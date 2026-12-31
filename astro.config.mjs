@@ -123,7 +123,10 @@ export default defineConfig({
         },
       ],
       customCss: ['./src/styles/starlight.css'],
-      components: { Header: './src/components/starlight/Header.astro' },
+      components: {
+        Header: './src/components/starlight/Header.astro',
+        MobileMenuToggle: './src/components/starlight/MobileMenuToggle.astro',
+      },
       sidebar: [
         {
           label: 'Site',
