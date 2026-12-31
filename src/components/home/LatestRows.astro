@@ -1,0 +1,33 @@
+---
+// Newest experiments as question and answer. The answer is the experiment's headline finding, word for word.
+import type { CollectionEntry } from 'astro:content';
+import { experimentHref } from '../../lib/collections';
+import { displayTitle } from '../../lib/titles';
+
+interface Props { items: CollectionEntry<'experiments'>[] }
+const rows = Astro.props.items.map((e) => {
+  const live = (e.data.findings ?? []).filter((f) => f.status !== 'superseded');
+  const f = live.find((x) => x.featured) ?? live[0];
+  return { href: experimentHref(e), question: displayTitle(e.data.title), answer: f?.statement ?? e.data.summary ?? e.data.description };
+});
+---
+<ul class="latest-rows">
+  {rows.map((r) => (
+    <li>
+      <h3><a href={r.href}>{r.question}</a></h3>
+      <p>{r.answer}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .latest-rows { list-style: none; margin: 0; padding: 0; }
+  .latest-rows li { position: relative; display: flex; flex-wrap: wrap; gap: .4rem 3rem; margin: 0; padding: 1.25rem 0; border-top: 1px solid var(--line-strong); }
+  .latest-rows li:last-child { border-bottom: 1px solid var(--line-strong); }
+  .latest-rows h3, .latest-rows p { flex: 1 1 20rem; min-width: 0; margin: 0; }
+  .latest-rows h3 { font-size: 1.2rem; font-weight: 650; line-height: 1.35; letter-spacing: -.01em; }
+  .latest-rows a { color: var(--ink); text-decoration: none; }
+  .latest-rows a::after { content: ''; position: absolute; inset: 0; }
+  .latest-rows li:hover a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+  .latest-rows p { line-height: 1.5; color: var(--ink-muted); }
+</style>

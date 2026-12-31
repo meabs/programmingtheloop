@@ -5,6 +5,7 @@ import config from 'virtual:starlight/user-config';
 import Search from 'virtual:starlight/components/Search';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import BrandMark from '../BrandMark.astro';
 import { getVisibleNav } from '../../lib/collections';
 import { navItemIsActive } from '../../lib/nav-visibility.mjs';
 
@@ -15,7 +16,7 @@ const shouldRenderSearch =
 ---
 <div class="ptl-header">
   <a class="ptl-brand" href="/" aria-label="Programming the Loop home">
-    <span class="ptl-mark" aria-hidden="true"></span>
+    <BrandMark />
     <span class="ptl-name">Programming the Loop</span>
   </a>
   <nav class="ptl-nav" aria-label="Main">
@@ -51,7 +52,9 @@ const shouldRenderSearch =
   @layer starlight.core {
     .ptl-header { display: flex; align-items: center; gap: 1rem; height: 100%; min-width: 0; }
     .ptl-brand { display: inline-flex; align-items: center; gap: .65rem; flex-shrink: 0; text-decoration: none; color: var(--sl-color-white); }
-    .ptl-mark { width: 1.2rem; height: 1.2rem; border-radius: 2px; border: 1px solid var(--sl-color-accent); background: var(--sl-color-accent); box-shadow: inset 0 0 0 3px var(--sl-color-black), inset 0 0 0 4px var(--sl-color-accent); flex-shrink: 0; }
+    .ptl-brand :global(.brand-mark) { display: block; width: 1.6rem; height: 1.6rem; flex-shrink: 0; }
+    .ptl-brand :global(.brand-ring) { stroke: var(--sl-color-accent); }
+    .ptl-brand :global(.brand-dot) { fill: var(--ptl-guess); }
     .ptl-name { font-size: .92rem; font-weight: 650; letter-spacing: -0.01em; word-spacing: .12em; white-space: nowrap; }
     .ptl-nav { display: none; align-self: stretch; margin-left: auto; border-left: 1px solid var(--sl-color-gray-5); }
     .ptl-cell { display: inline-flex; align-items: center; padding: 0 .85rem; border-right: 1px solid var(--sl-color-gray-5); text-decoration: none; color: var(--sl-color-gray-3); font-size: .78rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }

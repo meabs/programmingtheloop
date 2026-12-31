@@ -14,6 +14,15 @@ html[data-theme='light'] {
   --line: rgba(18, 21, 28, 0.12);
   --line-strong: rgba(18, 21, 28, 0.2);
   --accent: #0d7a72;
+  /* The visitor's guess, and the dot in the brand mark. Not for text. */
+  --guess: #d9691e;
+  /* The guess panel at the top of the home page: a deep band in both themes. */
+  --predict-bg: #0b5650;
+  --predict-ink: #fffcf8;
+  --predict-muted: #d5e8e4;
+  --predict-line: #8fbdb6;
+  --predict-guess: #ffb27a;
+  --predict-guess-ink: #12151c;
   --accent-soft: rgba(13, 122, 114, 0.12);
   --accent-glow: rgba(13, 122, 114, 0.2);
   --accent-ink: #041412;
@@ -54,6 +63,9 @@ html[data-theme='dark'] {
   --line: rgba(238, 241, 246, 0.1);
   --line-strong: rgba(238, 241, 246, 0.18);
   --accent: #2dd4bf;
+  --guess: #ffb27a;
+  --predict-bg: #0c3d39;
+  --predict-line: #6fa59d;
   --accent-soft: rgba(45, 212, 191, 0.12);
   --accent-glow: rgba(45, 212, 191, 0.22);
   --accent-ink: #04201c;
@@ -278,14 +290,13 @@ a:hover {
 }
 
 .brand-mark {
-  width: 1.2rem;
-  height: 1.2rem;
-  border-radius: 2px;
-  border: 1px solid var(--accent);
-  box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--accent);
-  background: var(--accent);
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
   flex-shrink: 0;
 }
+.brand-ring { stroke: var(--accent); }
+.brand-dot { fill: var(--guess); }
 
 .brand-name {
   font-size: 0.92rem;
@@ -2231,25 +2242,11 @@ html.js-motion .hero-headline.is-in .word {
 }
 
 /* Editorial publication surfaces */
-.publication-hero { border-bottom: 1px solid var(--line); background: var(--bg); }
-.publication-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; padding-block: clamp(2.5rem, 4.5vw, 4.5rem); }
-.publication-intro h1 { max-width: 20ch; margin: .7rem 0 1.2rem; font-size: clamp(2.2rem, 3.8vw, 3.7rem); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
-.publication-intro h1 em { font-style: normal; color: var(--accent); }
-.publication-intro > .audience { max-width: 56ch; margin: 0 0 .9rem; color: var(--ink); font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 600; line-height: 1.4; }
-.publication-intro > p:not(.section-label):not(.audience) { max-width: 56ch; margin: 0; color: var(--ink-muted); font-size: clamp(1.02rem, 1.45vw, 1.2rem); line-height: 1.65; }
-.publication-intro .actions { margin-top: 1.8rem; }
-.editorial-feature { min-width: 0; padding: clamp(1.5rem, 3vw, 2.5rem); border: 1px solid var(--line-strong); background: var(--surface); }
-.feature-meta, .feed-meta { display: flex; gap: .75rem; justify-content: space-between; align-items: baseline; color: var(--ink-faint); font: .71rem 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .045em; }
-.feature-meta span, .feed-meta span { color: var(--accent); }
-.editorial-feature h2 { margin: 1.2rem 0 .75rem; font-size: clamp(1.45rem, 2.2vw, 2rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
-.editorial-feature h2 a, .feed-item h3 a, .work-list h3 a { color: var(--ink); text-decoration: none; }
-.editorial-feature h2 a:hover, .feed-item h3 a:hover, .work-list h3 a:hover { color: var(--accent); }
-.editorial-feature p { color: var(--ink-muted); margin-bottom: 1.2rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.editorial-feature .feature-finding { -webkit-line-clamp: 3; }
-.editorial-feature .feature-finding { margin-bottom: 1.1rem; color: var(--ink); }
-.feature-result { display: grid; gap: .55rem; margin: 0 0 1.4rem; padding: .9rem 0; border-block: 1px solid var(--line); }
-.editorial-feature .feature-value { margin: 0; font-size: 1.35rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.editorial-feature .feature-caption { margin: 0; font: .68rem 'IBM Plex Mono', monospace; letter-spacing: .02em; color: var(--ink-faint); }
+.heading-links { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
+.feed-meta { display: flex; gap: .75rem; justify-content: space-between; align-items: baseline; color: var(--ink-faint); font: .71rem 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: .045em; }
+.feed-meta span { color: var(--accent); }
+.feed-item h3 a, .work-list h3 a { color: var(--ink); text-decoration: none; }
+.feed-item h3 a:hover, .work-list h3 a:hover { color: var(--accent); }
 .text-link { color: var(--accent); font-weight: 650; text-decoration: none; }
 .text-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .publication-section { padding-block: clamp(3rem, 5vw, 5rem); border-bottom: 1px solid var(--line); }
@@ -2309,15 +2306,10 @@ h2.section-title { font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.15; l
 .mobile-panel a[aria-current='page'] { color: var(--accent); background: var(--accent-soft); }
 
 @media (max-width: 850px) {
-  .publication-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: 2rem; }
-  .publication-intro h1 { font-size: clamp(2.1rem, 4.6vw, 3rem); }
   .feed-item { grid-template-columns: 8rem minmax(0, 1fr) 1.5rem; gap: 1rem; }
 }
 @media (max-width: 700px) {
-  .publication-hero-grid, .about-grid { grid-template-columns: 1fr; }
-  .publication-hero-grid { padding-block: 2.8rem; }
-  .publication-intro h1 { max-width: 20ch; font-size: clamp(2rem, 8.4vw, 2.6rem); }
-  .editorial-feature { padding: 1.4rem; }
+  .about-grid { grid-template-columns: 1fr; }
   .explore-list, .work-list, .page-body .collection-grid { grid-template-columns: 1fr; }
   .explore-item:nth-child(odd), .page-body .collection-card:nth-child(odd) { border-right: 0; }
   .explore-item { min-height: 5.8rem; }
@@ -2329,8 +2321,6 @@ h2.section-title { font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.15; l
 }
 @media (max-width: 360px) {
   .explore-item { grid-template-columns: 1.5rem minmax(0, 1fr) auto; padding-inline: .4rem; }
-  .publication-intro h1 { font-size: 1.9rem; }
-  .editorial-feature h2 { font-size: 1.7rem; }
 }
 
 .site-header { z-index: 100; }
@@ -2339,11 +2329,12 @@ h2.section-title { font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.15; l
   .nav-shell { gap: .3rem; }
   .brand { gap: .35rem; padding-right: 0; min-width: 0; }
   .brand-name { font-size: .78rem; white-space: nowrap; letter-spacing: -0.02em; word-spacing: .03em; }
-  .brand-mark { width: 1rem; height: 1rem; }
+  .brand-mark { width: 1.35rem; height: 1.35rem; }
   .nav-tools { gap: .25rem; padding-left: 0; }
   .theme-toggle { width: 2rem; height: 2rem; }
   .menu-toggle { padding-inline: .4rem; }
 }
+@media (max-width: 350px) { .brand-mark { width: 1.1rem; height: 1.1rem; } }
 body > .site-header { z-index: 100; }
 @media (max-width: 980px) {
   .mobile-panel.open { background: var(--surface); backdrop-filter: none; box-shadow: 0 14px 26px #0002; }
@@ -2604,21 +2595,8 @@ html.js-motion .reveal:not(.is-visible) { opacity: 1; transform: none; }
 @media (max-width: 640px) { .news-strip-list li { grid-template-columns: 1fr; } }
 
 /* Home: latest work as a swipe row on phones, a plain grid from 900px. No autoplay. */
-.latest-row { list-style: none; display: flex; gap: 1rem; margin: 0; padding: 0 0 .5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-.latest-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.latest-item { flex: 0 0 82%; max-width: 21rem; margin: 0; scroll-snap-align: start; }
-.latest-item > * { height: 100%; }
-.latest-controls { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; margin-top: .75rem; }
-.latest-controls[hidden] { display: none; }
-.latest-controls button { width: 2.75rem; height: 2.75rem; font: inherit; font-size: 1.1rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
-.latest-controls span { min-width: 3.5rem; text-align: center; font: .78rem 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: .05em; color: var(--ink-faint); }
 @media (min-width: 900px) {
-  .latest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; padding: 0; }
-  .latest-item { max-width: none; }
-  .latest-item:nth-child(n + 4) { display: none; }
-  .latest-controls { display: none !important; }
 }
-@media (prefers-reduced-motion: reduce) { .latest-row { scroll-behavior: auto; } }
 
 /* Header: below 1100px the sections fold into the menu button. */
 @media (max-width: 1500px) {
@@ -2632,8 +2610,6 @@ html.js-motion .reveal:not(.is-visible) { opacity: 1; transform: none; }
 }
 
 /* The three results and the "how to read" line sit together as one block. */
-.results-block > .strongest.strongest { border-bottom: 0; padding-bottom: 1rem; }
-.results-block .how-to-read { padding-top: 0; }
 
 /* Home Writing: the same card pattern as experiments, in a grid. Phones show four. */
 .writing-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }

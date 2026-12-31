@@ -1,0 +1,187 @@
+---
+/**
+ * The home page opening: guess a result on a scale, then see the measured one on the same scale.
+ * All results are in the HTML. Without JavaScript the three questions show in turn with their answers;
+ * with it, one shows at a time and its answer waits for the guess.
+ */
+import { getCurrentFindings } from '../../lib/findings';
+import { toResultPoint } from '../../lib/results';
+import { PREDICTIONS } from '../../data/predictions';
+
+interface Props { experiments: number }
+const { experiments } = Astro.props;
+
+const byId = new Map((await getCurrentFindings()).map((f) => [f.id, f]));
+const items = PREDICTIONS.map((p) => {
+  const f = byId.get(p.id);
+  const point = toResultPoint(f);
+  if (!f || !point || point.est === null || point.kind === 'ratio') {
+    throw new Error(`Prediction "${p.id}" needs a current finding in points or per cent with a value and interval (src/data/predictions.ts)`);
+  }
+  if (point.low < p.min || point.high > p.max) throw new Error(`Prediction "${p.id}": the scale does not cover the interval`);
+  const pos = (v: number) => ((v - p.min) / (p.max - p.min)) * 100;
+  const pct = (v: number) => `${pos(v).toFixed(2)}%`;
+  const unit = (s: string) => s.replace(/\s*pts?$/i, ' points');
+  const low = f.interval!.low;
+  const high = f.interval!.high;
+  return {
+    p, f, unit,
+    kind: point.kind,
+    zero: pct(0), est: pct(point.est), left: pct(point.low), width: `${(pos(point.high) - pos(point.low)).toFixed(2)}%`,
+    interval: `${/pts?$/i.test(high) ? low.replace(/\s*pts?$/i, '') : low} to ${unit(high)}`,
+  };
+});
+---
+<section class="predict" id="predict" aria-labelledby="predict-title">
+  <script is:inline>document.getElementById('predict').classList.add('is-live');</script>
+  <div class="wrap">
+    <h1 class="predict-lead" id="predict-title">{experiments} experiments on whether AI coding agents can be trusted, with the method and limits published. <span class="predict-live">Guess what one of them found.</span></h1>
+    {items.map(({ p, f, unit, kind, zero, est, left, width, interval }, i) => (
+      <div class:list={['predict-item', { 'is-current': i === 0 }]} data-kind={kind} data-signed={p.min < 0 ? '' : undefined} data-min={p.min} data-max={p.max} data-start={p.start}>
+        <div class="predict-ask">
+          <h2 tabindex="-1">{p.question}</h2>
+          <p>{p.setup}</p>
+        </div>
+        <div class="predict-scale">
+          <span class="predict-line" aria-hidden="true"></span>
+          <span class="predict-zero" aria-hidden="true" style={`left:${zero}`}></span>
+          <span class="predict-bar predict-after" aria-hidden="true" style={`left:${left};width:${width}`}></span>
+          <span class="predict-est predict-after" aria-hidden="true" style={`left:${est}`}></span>
+          <span class="predict-measured predict-after" aria-hidden="true" style={`left:${est}`}>Measured {unit(f.value!)}</span>
+          <input class="predict-input predict-live" type="range" min={p.min} max={p.max} step="1" value={p.start} aria-label={`Your guess, from ${p.lowLabel.toLowerCase()} to ${p.highLabel.toLowerCase()}`} />
+          <span class="predict-thumb predict-live" aria-hidden="true"></span>
+          <span class="predict-guess predict-live" aria-hidden="true"></span>
+        </div>
+        <p class="predict-ends" aria-hidden="true"><span>{p.lowLabel}</span><span>{p.highLabel}</span></p>
+        <div class="predict-foot">
+          <div class="predict-before predict-live">
+            <button type="button" class="predict-button" data-reveal>Show what I measured</button>
+            <span>Drag the circle to your guess first.</span>
+          </div>
+          <div class="predict-result predict-after">
+            <div>
+              <p class="predict-answer" tabindex="-1">{p.answer}</p>
+              <p class="predict-statement">{f.statement}. <span class="visually-hidden">Measured {unit(f.value!)}.</span> The pale bar is the 95% interval, {interval}.</p>
+            </div>
+            <div>
+              <p class="predict-limits">Limits: {f.limits.join('; ')}.</p>
+              <p class="predict-next">
+                <button type="button" class="predict-button predict-live" data-next>Try another</button>
+                <a href={f.experimentHref}>Read the experiment</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById('predict');
+  const items = [...(root?.querySelectorAll<HTMLElement>('.predict-item') ?? [])];
+
+  items.forEach((item, index) => {
+    const input = item.querySelector<HTMLInputElement>('.predict-input')!;
+    const thumb = item.querySelector<HTMLElement>('.predict-thumb')!;
+    const label = item.querySelector<HTMLElement>('.predict-guess')!;
+    const min = Number(item.dataset.min);
+    const max = Number(item.dataset.max);
+
+    const amount = (v: number) => {
+      if (item.dataset.kind === 'pct') return `${v}%`;
+      const n = Math.abs(v);
+      const points = `${n} ${n === 1 ? 'point' : 'points'}`;
+      if (item.dataset.signed === undefined) return v === 0 ? 'no more' : `+${points}`;
+      return v === 0 ? 'the same' : `${points} ${v < 0 ? 'worse' : 'better'}`;
+    };
+    const draw = () => {
+      const v = Number(input.value);
+      const at = ((v - min) / (max - min)) * 100;
+      const text = amount(v);
+      thumb.style.left = label.style.left = `${at}%`;
+      // The label slides from left-aligned to right-aligned along the scale, so it never leaves the page.
+      label.style.transform = `translateX(-${at}%)`;
+      label.textContent = item.classList.contains('is-shown') ? `You guessed ${text}` : `Your guess: ${text}`;
+      input.setAttribute('aria-valuetext', text);
+    };
+    const reset = () => {
+      item.classList.remove('is-shown');
+      input.disabled = false;
+      input.value = item.dataset.start!;
+      draw();
+    };
+
+    input.addEventListener('input', draw);
+    item.querySelector('[data-reveal]')!.addEventListener('click', () => {
+      item.classList.add('is-shown');
+      input.disabled = true;
+      draw();
+      item.querySelector<HTMLElement>('.predict-answer')!.focus({ preventScroll: true });
+      // On a phone the answer can sit below the fold; bring the scale and the answer into view together.
+      const foot = item.querySelector<HTMLElement>('.predict-foot')!;
+      if (foot.getBoundingClientRect().bottom > innerHeight) {
+        item.querySelector('.predict-scale')!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    });
+    item.querySelector('[data-next]')!.addEventListener('click', () => {
+      const next = items[(index + 1) % items.length];
+      item.classList.remove('is-current');
+      reset();
+      next.classList.add('is-current');
+      next.querySelector('h2')!.focus();
+    });
+    reset();
+  });
+</script>
+
+<style>
+  .predict { background: var(--predict-bg); color: var(--predict-ink); padding-block: clamp(1.75rem, 3vw, 2.75rem) clamp(1.75rem, 3vw, 2.5rem); }
+  .predict p { margin: 0; }
+  .predict-lead { margin: 0; font-size: 1.125rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--predict-muted); }
+  .predict-item { margin-top: clamp(1.25rem, 2.2vw, 1.9rem); }
+  .predict-ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.1rem 4rem; }
+  .predict-ask h2 { flex: 2 1 37rem; min-width: 0; margin: 0; font-size: clamp(2.3rem, 5vw, 4.25rem); font-weight: 700; line-height: 1.03; letter-spacing: -.02em; text-wrap: balance; }
+  .predict-ask h2:focus, .predict-answer:focus { outline: none; }
+  .predict-ask p { flex: 1 1 18rem; min-width: 0; font-size: 1.15rem; line-height: 1.5; padding-bottom: .4rem; }
+
+  .predict-scale { position: relative; height: 7rem; margin-top: clamp(1.1rem, 2vw, 1.75rem); }
+  .predict-scale > span { position: absolute; }
+  .predict-line { left: 0; right: 0; top: 70px; height: 2px; background: var(--predict-line); }
+  .predict-zero { top: 52px; width: 2px; height: 38px; margin-left: -1px; background: var(--predict-line); }
+  .predict-bar { top: 62px; height: 18px; border-radius: 9px; background: var(--predict-ink); }
+  .predict-est { top: 65px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--predict-bg); }
+  .predict-measured { top: 90px; transform: translateX(-50%); white-space: nowrap; font-weight: 700; line-height: 1.3; }
+  .predict-input { position: absolute; left: -8px; top: 46px; width: calc(100% + 16px); height: 50px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+  .predict-input:disabled { cursor: default; }
+  .predict-thumb { top: 50px; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; background: var(--predict-guess); pointer-events: none; }
+  .predict-input:focus-visible + .predict-thumb { outline: 3px solid var(--predict-ink); outline-offset: 4px; }
+  .is-shown .predict-thumb { background: transparent; border: 4px solid var(--predict-guess); }
+  .predict-guess { top: 12px; white-space: nowrap; font-size: 1.1rem; font-weight: 700; line-height: 1.4; color: var(--predict-guess); font-variant-numeric: tabular-nums; }
+  .predict-ends { display: flex; justify-content: space-between; gap: 1.25rem; padding-top: .5rem; color: var(--predict-muted); }
+
+  .predict-foot { display: grid; min-height: 10.75rem; margin-top: 1.5rem; }
+  .predict-before { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .9rem 1.6rem; color: var(--predict-muted); }
+  .predict-result { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1.25rem 4rem; }
+  .predict-result > div:first-child { flex: 2 1 30rem; min-width: 0; }
+  .predict-result > div:last-child { flex: 1 1 18rem; min-width: 0; }
+  .predict .predict-answer { margin-bottom: .5rem; font-size: clamp(1.4rem, 2.3vw, 1.75rem); font-weight: 700; line-height: 1.25; }
+  .predict-statement { max-width: 62ch; overflow-wrap: anywhere; }
+  .predict-limits { color: var(--predict-muted); overflow-wrap: anywhere; }
+  .predict .predict-next { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: 1rem; }
+  .predict-next a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; color: var(--predict-ink); }
+  .predict-button { min-height: 50px; padding: .5rem 1.5rem; font: inherit; font-weight: 700; color: var(--predict-guess-ink); background: var(--predict-guess); border: 0; border-radius: 4px; cursor: pointer; }
+  .predict-button:hover { filter: brightness(1.06); }
+  .predict :focus-visible:not(.predict-input) { outline-color: var(--predict-ink); }
+
+  .predict:not(.is-live) .predict-live { display: none; }
+  .predict:not(.is-live) .predict-item + .predict-item { margin-top: 3rem; }
+  .is-live .predict-item:not(.is-current),
+  .is-live .predict-item:not(.is-shown) .predict-after,
+  .is-live .is-shown .predict-before { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-live .is-shown .predict-bar { animation: predict-bar .6s cubic-bezier(.2, .8, .2, 1); }
+  }
+  @keyframes predict-bar { from { transform: scaleX(0); } }
+</style>
