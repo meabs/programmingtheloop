@@ -17,7 +17,11 @@ html[data-theme='light'] {
   /* The visitor's guess, and the dot in the brand mark. Not for text. */
   --guess: #d9691e;
   /* The guess panel at the top of the home page: a deep band in both themes. */
-  --predict-bg: #0b5650;
+  --predict-bg: #094842;
+  /* The darker panel behind the scale, and turquoise for links and measured results on the band only
+     (too pale for the light pages, where --accent does that job). */
+  --predict-panel: #06302d;
+  --predict-accent: #2dd4bf;
   --predict-ink: #fffcf8;
   --predict-muted: #d5e8e4;
   --predict-line: #8fbdb6;
@@ -64,7 +68,8 @@ html[data-theme='dark'] {
   --line-strong: rgba(238, 241, 246, 0.18);
   --accent: #2dd4bf;
   --guess: #ffb27a;
-  --predict-bg: #0c3d39;
+  --predict-bg: #0b3633;
+  --predict-panel: #072522;
   --predict-line: #6fa59d;
   --accent-soft: rgba(45, 212, 191, 0.12);
   --accent-glow: rgba(45, 212, 191, 0.22);
