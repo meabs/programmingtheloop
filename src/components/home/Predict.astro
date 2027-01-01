@@ -27,6 +27,8 @@ const items = PREDICTIONS.map((p) => {
   return {
     p, f, unit,
     kind: point.kind,
+    neutral: point.status === 'includes-null' || point.status === 'no-difference',
+    shift: `translateX(-${pct(point.est)})`,
     zero: pct(0), est: pct(point.est), left: pct(point.low), width: `${(pos(point.high) - pos(point.low)).toFixed(2)}%`,
     interval: `${/pts?$/i.test(high) ? low.replace(/\s*pts?$/i, '') : low} to ${unit(high)}`,
   };
@@ -36,23 +38,25 @@ const items = PREDICTIONS.map((p) => {
   <script is:inline>document.getElementById('predict').classList.add('is-live');</script>
   <div class="wrap">
     <h1 class="predict-lead" id="predict-title">{experiments} experiments on whether AI coding agents can be trusted, with the method and limits published. <span class="predict-live">Guess what one of them found.</span></h1>
-    {items.map(({ p, f, unit, kind, zero, est, left, width, interval }, i) => (
-      <div class:list={['predict-item', { 'is-current': i === 0 }]} data-kind={kind} data-signed={p.min < 0 ? '' : undefined} data-min={p.min} data-max={p.max} data-start={p.start}>
+    {items.map(({ p, f, unit, kind, neutral, shift, zero, est, left, width, interval }, i) => (
+      <div class:list={['predict-item', { 'is-current': i === 0, 'is-neutral': neutral }]} data-kind={kind} data-signed={p.min < 0 ? '' : undefined} data-min={p.min} data-max={p.max} data-start={p.start}>
         <div class="predict-ask">
           <h2 tabindex="-1">{p.question}</h2>
           <p>{p.setup}</p>
         </div>
-        <div class="predict-scale">
-          <span class="predict-line" aria-hidden="true"></span>
-          <span class="predict-zero" aria-hidden="true" style={`left:${zero}`}></span>
-          <span class="predict-bar predict-after" aria-hidden="true" style={`left:${left};width:${width}`}></span>
-          <span class="predict-est predict-after" aria-hidden="true" style={`left:${est}`}></span>
-          <span class="predict-measured predict-after" aria-hidden="true" style={`left:${est}`}>Measured {unit(f.value!)}</span>
-          <input class="predict-input predict-live" type="range" min={p.min} max={p.max} step="1" value={p.start} aria-label={`Your guess, from ${p.lowLabel.toLowerCase()} to ${p.highLabel.toLowerCase()}`} />
-          <span class="predict-thumb predict-live" aria-hidden="true"></span>
-          <span class="predict-guess predict-live" aria-hidden="true"></span>
+        <div class="predict-panel">
+          <div class="predict-scale">
+            <span class="predict-line" aria-hidden="true"></span>
+            <span class="predict-zero" aria-hidden="true" style={`left:${zero}`}></span>
+            <span class="predict-bar predict-after" aria-hidden="true" style={`left:${left};width:${width}`}></span>
+            <span class="predict-est predict-after" aria-hidden="true" style={`left:${est}`}></span>
+            <span class="predict-measured predict-after" aria-hidden="true" style={`left:${est};transform:${shift}`}>Measured {unit(f.value!)}</span>
+            <input class="predict-input predict-live" type="range" min={p.min} max={p.max} step="1" value={p.start} aria-label={`Your guess, from ${p.lowLabel.toLowerCase()} to ${p.highLabel.toLowerCase()}`} />
+            <span class="predict-thumb predict-live" aria-hidden="true"></span>
+            <span class="predict-guess predict-live" aria-hidden="true"></span>
+          </div>
+          <p class="predict-ends" aria-hidden="true"><span>{p.lowLabel}</span><span>{p.highLabel}</span></p>
         </div>
-        <p class="predict-ends" aria-hidden="true"><span>{p.lowLabel}</span><span>{p.highLabel}</span></p>
         <div class="predict-foot">
           <div class="predict-before predict-live">
             <button type="button" class="predict-button" data-reveal>Show what I measured</button>
@@ -61,7 +65,7 @@ const items = PREDICTIONS.map((p) => {
           <div class="predict-result predict-after">
             <div>
               <p class="predict-answer" tabindex="-1">{p.answer}</p>
-              <p class="predict-statement">{f.statement}. <span class="visually-hidden">Measured {unit(f.value!)}.</span> The pale bar is the 95% interval, {interval}.</p>
+              <p class="predict-statement">{f.statement}. <span class="visually-hidden">Measured {unit(f.value!)}.</span> The bar is the 95% interval, {interval}.</p>
             </div>
             <div>
               <p class="predict-limits">Limits: {f.limits.join('; ')}.</p>
@@ -145,20 +149,24 @@ const items = PREDICTIONS.map((p) => {
   .predict-ask h2:focus, .predict-answer:focus { outline: none; }
   .predict-ask p { flex: 1 1 18rem; min-width: 0; font-size: 1.15rem; line-height: 1.5; padding-bottom: .4rem; }
 
-  .predict-scale { position: relative; height: 7rem; margin-top: clamp(1.1rem, 2vw, 1.75rem); }
+  /* The one darker surface: where you act. Its side padding keeps the circle inside at both ends. */
+  .predict-panel { margin-top: clamp(1.1rem, 2vw, 1.75rem); padding: .5rem clamp(1.75rem, 3vw, 2.5rem) 1rem; border-radius: 12px; background: var(--predict-panel); }
+  .predict-scale { position: relative; height: 7rem; }
   .predict-scale > span { position: absolute; }
   .predict-line { left: 0; right: 0; top: 70px; height: 2px; background: var(--predict-line); }
   .predict-zero { top: 52px; width: 2px; height: 38px; margin-left: -1px; background: var(--predict-line); }
-  .predict-bar { top: 62px; height: 18px; border-radius: 9px; background: var(--predict-ink); }
-  .predict-est { top: 65px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--predict-bg); }
-  .predict-measured { top: 90px; transform: translateX(-50%); white-space: nowrap; font-weight: 700; line-height: 1.3; }
+  .predict-bar { top: 62px; height: 18px; border-radius: 9px; background: var(--predict-accent); }
+  /* As on the experiment pages: a result that shows no measurable change stays neutral. */
+  .is-neutral .predict-bar { background: var(--predict-line); }
+  .predict-est { top: 65px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--predict-panel); }
+  .predict-measured { top: 90px; white-space: nowrap; font-weight: 700; line-height: 1.3; }
   .predict-input { position: absolute; left: -8px; top: 46px; width: calc(100% + 16px); height: 50px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
   .predict-input:disabled { cursor: default; }
   .predict-thumb { top: 50px; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; background: var(--predict-guess); pointer-events: none; }
   .predict-input:focus-visible + .predict-thumb { outline: 3px solid var(--predict-ink); outline-offset: 4px; }
   .is-shown .predict-thumb { background: transparent; border: 4px solid var(--predict-guess); }
   .predict-guess { top: 12px; white-space: nowrap; font-size: 1.1rem; font-weight: 700; line-height: 1.4; color: var(--predict-guess); font-variant-numeric: tabular-nums; }
-  .predict-ends { display: flex; justify-content: space-between; gap: 1.25rem; padding-top: .5rem; color: var(--predict-muted); }
+  .predict-ends { display: flex; justify-content: space-between; gap: 1.25rem; padding-top: .35rem; color: var(--predict-muted); }
 
   .predict-foot { display: grid; margin-top: 1.5rem; }
   .predict-before { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: .9rem 1.6rem; color: var(--predict-muted); }
@@ -169,7 +177,7 @@ const items = PREDICTIONS.map((p) => {
   .predict-statement { max-width: 62ch; overflow-wrap: anywhere; }
   .predict-limits { color: var(--predict-muted); overflow-wrap: anywhere; }
   .predict .predict-next { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: 1rem; }
-  .predict-next a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; color: var(--predict-ink); }
+  .predict-next a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; color: var(--predict-accent); }
   .predict-button { min-height: 50px; padding: .5rem 1.5rem; font: inherit; font-weight: 700; color: var(--predict-guess-ink); background: var(--predict-guess); border: 0; border-radius: 4px; cursor: pointer; }
   .predict-button:hover { filter: brightness(1.06); }
   .predict :focus-visible:not(.predict-input) { outline-color: var(--predict-ink); }
@@ -180,6 +188,15 @@ const items = PREDICTIONS.map((p) => {
   .is-live .predict-item:not(.is-shown) .predict-after,
   .is-live .is-shown .predict-before { display: none; }
 
+  @media (max-width: 40rem) {
+    .predict { padding-block: 1.25rem 1.5rem; }
+    .predict-lead { font-size: 1rem; line-height: 1.45; }
+    .predict-item { margin-top: 1rem; }
+    .predict-ask { gap: .75rem; }
+    .predict-ask p { flex-basis: auto; padding-bottom: 0; font-size: 1.0625rem; line-height: 1.45; }
+    .predict-panel { margin-top: 1rem; }
+    .predict-foot { margin-top: 1rem; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .is-live .is-shown .predict-bar { animation: predict-bar .6s cubic-bezier(.2, .8, .2, 1); }
   }

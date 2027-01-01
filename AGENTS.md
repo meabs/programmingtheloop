@@ -56,6 +56,7 @@ For any visual change, also load the built page at 390px and 1440px, light and d
 - **Labels above headings** (`.section-label`) are sentence case and only where they add something the heading does not (a kind, a date). Don't put a label above a page title that repeats it, and don't set new labels in small capitals.
 - **One left edge:** on reading pages the text column starts where the page title starts (`.wrap.view-prose`); don't centre it.
 - Brand mark: `src/components/BrandMark.astro`, an open ring with an orange dot, used by both headers. `public/favicon.svg` and `favicon.png` carry the same drawing; change them together. `--guess` orange means the visitor's guess, and is not for text.
+- **The guess panel's colours** are the `--predict-*` tokens: a deep green band with one darker panel (`--predict-panel`) behind the scale, and only there. On the band, orange is the visitor's guess (and the button that reveals the answer) and turquoise (`--predict-accent`) is the measured result and links. Don't use that turquoise on the light pages: it is under 2:1 there, so `--accent` does the job. Don't link to the experiment before the guess; it gives the answer away.
 - Keep the Starlight Guide visually consistent with the main site: change tokens, not one-off styles.
 
 ## Where things are
